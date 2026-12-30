@@ -1,0 +1,1242 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>뷰티 리뷰 탐색 · MVP 화면 와이어프레임</title>
+<style>
+  :root { color-scheme:light; --black:#171717; --dark:#333; --mid:#666; --line:#aaa; --soft:#e5e5e5; --pale:#f3f3f3; --white:#fff; --heart:#171717; }
+  * { box-sizing:border-box; }
+  html,body { margin:0; min-height:100%; background:#ededed; color:var(--black); font-family:-apple-system,BlinkMacSystemFont,"Pretendard","Noto Sans KR",sans-serif; }
+  .board { max-width:1500px; margin:0 auto; padding:28px 22px 48px; }
+  .board-title { margin:0 0 22px; font-size:18px; font-weight:700; }
+  .frames { display:grid; grid-template-columns:repeat(3,minmax(0,390px)); justify-content:center; gap:20px; align-items:start; }
+  .frame-wrap { min-width:0; }
+  .frame-name { min-height:32px; margin:0 0 8px; font-size:13px; font-weight:700; line-height:1.35; }
+  .frame-note { margin:0 0 8px; color:#555; font-size:10px; line-height:1.4; }
+  .phone { position:relative; min-height:760px; overflow:hidden; border:1px solid #999; border-radius:20px; background:var(--white); }
+  .phone-inner { padding:16px 14px 24px; }
+  .home-phone .phone-inner { padding-bottom:96px; }
+  .app-header { position:relative; height:42px; margin:0 0 14px; display:flex; align-items:center; justify-content:space-between; }
+  .back { position:relative; z-index:2; width:32px; height:32px; flex:0 0 32px; display:flex; align-items:center; justify-content:center; border:1px solid #bbb; border-radius:50%; background:#fff; color:#171717; font-size:22px; line-height:1; }
+  .app-header-title { position:absolute; left:50%; transform:translateX(-50%); margin:0; text-align:center; font-size:14px; font-weight:700; white-space:nowrap; }
+  .header-actions { position:relative; z-index:4; margin-left:auto; display:flex; align-items:center; gap:2px; }
+  .header-icon { width:23px; height:28px; padding:3px; display:flex; align-items:center; justify-content:center; border:0; background:transparent; color:#222; }
+  .header-icon svg { width:18px; height:18px; fill:none; stroke:currentColor; stroke-width:1.7; stroke-linecap:round; stroke-linejoin:round; }
+  .more-menu { position:relative; width:29px; height:29px; flex:0 0 29px; }
+  .more-menu > span { width:29px; height:29px; display:flex; align-items:center; justify-content:center; list-style:none; border:1px solid #999; border-radius:50%; background:#fff; color:#222; font-size:12px; font-weight:700; letter-spacing:1px; cursor:pointer; }
+  .more-menu > span::-webkit-details-marker { display:none; }
+  .more-panel { position:absolute; top:34px; right:0; z-index:8; min-width:142px; padding:5px; border:1px solid #999; border-radius:4px; background:#fff; }
+  .menu-item { width:100%; min-height:34px; padding:0 9px; display:flex; align-items:center; border:0; background:#fff; color:#222; font:inherit; font-size:11px; text-align:left; white-space:nowrap; }
+  .menu-item + .menu-item { border-top:1px solid var(--soft); }
+  .search-home-title { margin:54px 0 25px; font-size:21px; line-height:1.35; }
+  .search-bar { min-height:52px; padding:0 14px; display:flex; align-items:center; justify-content:space-between; gap:10px; border:1px solid #ddd; border-radius:28px; background:#eee; color:#666; font-size:12px; }
+  .search-bar.large { min-height:64px; border-radius:34px; }
+  .search-bar svg { width:20px; height:20px; flex:0 0 20px; fill:none; stroke:#222; stroke-width:2; stroke-linecap:round; stroke-linejoin:round; }
+  .search-placeholder { width:65%; height:8px; background:#d7d7d7; }
+  .search-section { margin-top:22px; }
+  .search-section-title { margin:0 0 11px; font-size:12px; font-weight:600; }
+  .keyword-chips { display:flex; gap:7px; flex-wrap:wrap; }
+  .keyword-chip { width:66px; height:30px; border:1px solid #bbb; border-radius:17px; background:#fff; }
+  .bottom-dock { position:absolute; right:14px; bottom:14px; left:14px; display:flex; align-items:center; gap:10px; }
+  .bottom-menu { min-width:0; height:64px; flex:1; padding:4px; display:flex; align-items:center; justify-content:space-around; border:1px solid #ddd; border-radius:999px; background:#fff; }
+  .bottom-menu-item { min-width:0; height:52px; flex:1; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:2px; color:#777; font-size:9px; line-height:1.15; }
+  .bottom-menu-item.current { color:#171717; font-weight:700; }
+  .bottom-icon { width:20px; height:20px; display:block; position:relative; color:currentColor; }
+  .bottom-icon.home::before { content:""; position:absolute; left:3px; top:5px; width:13px; height:12px; border:1.5px solid currentColor; border-top:0; border-radius:2px; }
+  .bottom-icon.home::after { content:""; position:absolute; left:3px; top:2px; width:12px; height:12px; border-left:1.5px solid currentColor; border-top:1.5px solid currentColor; transform:rotate(45deg) scale(.72); }
+  .bottom-icon.saved::before { content:""; position:absolute; left:4px; top:2px; width:11px; height:15px; border:1.5px solid currentColor; border-bottom:0; border-radius:2px 2px 0 0; }
+  .bottom-icon.saved::after { content:""; position:absolute; left:5px; bottom:2px; width:10px; height:7px; border-right:1.5px solid currentColor; border-bottom:1.5px solid currentColor; border-left:1.5px solid currentColor; background:#fff; clip-path:polygon(0 0,50% 55%,100% 0,100% 100%,0 100%); }
+  .bottom-icon.account::before { content:""; position:absolute; left:7px; top:1px; width:6px; height:6px; border:1.5px solid currentColor; border-radius:50%; }
+  .bottom-icon.account::after { content:""; position:absolute; left:3px; bottom:1px; width:14px; height:8px; border:1.5px solid currentColor; border-radius:9px 9px 5px 5px; }
+  .bottom-compare { width:56px; height:56px; flex:0 0 56px; display:flex; align-items:center; justify-content:center; border-radius:50%; background:#171717; color:#fff; font-size:29px; font-weight:300; line-height:1; }
+  .direction { margin-left:auto; font-size:22px; line-height:1; }
+  .recent-heading { margin:22px 0 10px; font-size:13px; font-weight:700; }
+  .recent-card { min-height:74px; margin-top:8px; padding:7px; display:grid; grid-template-columns:66px 1fr 18px; align-items:center; gap:9px; border:1px solid #aaa; background:#f1f1f1; color:inherit; text-decoration:none; }
+  .recent-card .thumb { width:66px; height:66px; background:#f2f2f2; color:#444; }
+  .recent-copy { display:flex; flex-direction:column; gap:7px; }
+  .recent-copy .product-brand-line { width:40%; }
+  .recent-copy .title-line { width:85%; }
+  .recent-copy .product-option-line { width:65%; }
+  .search-result-top { display:grid; grid-template-columns:34px 1fr; gap:9px; align-items:center; margin:10px 0 18px; }
+  .home-link { width:32px; height:32px; display:flex; align-items:center; justify-content:center; color:#222; }
+  .home-link svg { width:19px; height:19px; fill:none; stroke:currentColor; stroke-width:1.8; stroke-linecap:round; stroke-linejoin:round; }
+  .result-tabs { display:flex; align-items:center; gap:7px; margin-bottom:12px; padding-bottom:12px; border-bottom:1px solid var(--soft); }
+  .result-tab { min-height:30px; padding:0 9px; display:flex; align-items:center; border:1px solid #bbb; border-radius:16px; background:#fff; font-size:9px; white-space:nowrap; }
+  .result-tab.current { background:#e5e5e5; font-weight:700; }
+  .search-discovery-tabs { display:flex; align-items:center; gap:7px; margin:0 0 12px; padding:4px 0 12px; border-bottom:1px solid var(--soft); }
+  .search-discovery-tab { min-height:30px; padding:0 9px; display:flex; align-items:center; border:1px solid #bbb; border-radius:17px; background:#fff; color:#222; font-size:9px; white-space:nowrap; }
+  .search-discovery-tab.current { background:#e5e5e5; font-weight:700; }
+  .product-result { min-height:90px; margin:10px 0; padding:8px; display:grid; grid-template-columns:78px 1fr 18px; align-items:center; gap:9px; border:1px solid #aaa; background:#f1f1f1; color:inherit; text-decoration:none; }
+  .product-result .thumb { width:78px; height:74px; background:#f2f2f2; color:#444; }
+  .product-result-copy { min-width:0; }
+  .product-brand-line { width:40%; height:5px; margin:2px 0 6px; background:#dedede; }
+  .product-option-line { width:58%; height:5px; margin-top:6px; background:#dedede; }
+  .recommend-heading { margin:18px 0 7px; padding:7px 9px; display:inline-flex; border-radius:16px; background:#e7e7e7; font-size:10px; font-weight:700; }
+  .recommend-list { margin-top:2px; }
+  .product-hero { width:100%; height:160px; margin-bottom:12px; display:flex; align-items:center; justify-content:center; border:1px solid #999; background:#f3f3f3; color:#333; font-size:25px; }
+  .product-copy { margin-bottom:12px; padding:10px; border:1px solid #aaa; background:#fff; }
+  .copy-label { margin:0 0 7px; color:#555; font-size:10px; }
+  .copy-title-line { width:88%; height:11px; margin-bottom:11px; background:#cecece; }
+  .copy-description-line { width:100%; height:6px; margin:5px 0; background:#e3e3e3; }
+  .copy-description-line.short { width:72%; }
+  .tabs { display:grid; grid-template-columns:1fr 1.45fr 1fr; border-bottom:1px solid #aaa; margin-top:12px; }
+  .tab { min-height:39px; padding:7px 2px 6px; display:flex; align-items:center; justify-content:center; text-align:center; border-bottom:2px solid transparent; color:#444; font-size:10px; line-height:1.2; }
+  .tab.current { border-bottom-color:#171717; color:#171717; font-weight:700; }
+  .preview { margin-top:14px; padding:12px; border:1px solid #aaa; background:#f1f1f1; }
+  .preview-title { margin:0 0 10px; font-size:12px; font-weight:700; }
+  .platform-links { display:flex; gap:6px; flex-wrap:wrap; align-items:center; }
+  .platform-link { min-height:30px; padding:0 7px; display:flex; align-items:center; justify-content:center; border:1px solid #999; background:#fff; color:#222; font-size:9px; white-space:nowrap; }
+  .platform-menu { position:relative; flex:0 0 30px; width:30px; height:30px; }
+  .platform-menu > span { width:30px; height:30px; display:flex; align-items:center; justify-content:center; list-style:none; border:1px solid #999; border-radius:50%; background:#fff; color:#222; font-size:10px; letter-spacing:1px; cursor:pointer; }
+  .platform-menu > span::-webkit-details-marker { display:none; }
+  .platform-menu.compact { flex-basis:27px; width:27px; height:27px; }
+  .platform-menu.compact summary { width:27px; height:27px; }
+  .platform-options { position:absolute; top:34px; right:0; z-index:7; width:132px; padding:9px; display:flex; flex-direction:column; gap:8px; border:1px solid #999; background:#fff; }
+  .platform-options strong { font-size:10px; font-weight:600; }
+  .option-placeholder { width:100%; height:7px; background:#e2e2e2; }
+  .option-placeholder.short { width:68%; }
+  .preview-cta { width:100%; min-height:40px; margin-top:12px; border:1px solid #444; background:#e6e6e6; color:#171717; font:inherit; font-size:11px; font-weight:600; }
+  .filters { display:flex; gap:4px; padding:3px 0 12px; border-bottom:1px solid var(--soft); align-items:center; }
+  .chip { min-height:27px; padding:0 7px; display:inline-flex; align-items:center; justify-content:center; border:1px solid #aaa; border-radius:16px; background:#fff; color:#222; font-size:8px; white-space:nowrap; }
+  .chip.selected { border-color:#333; background:#333; color:#fff; }
+  .chip.more { width:27px; padding:0; border-radius:50%; font-size:9px; letter-spacing:1px; }
+  .sort-row { min-height:40px; display:flex; align-items:center; gap:6px; border-bottom:1px solid var(--soft); }
+  .sort-label,.sort-value { min-height:25px; padding:0 8px; display:flex; align-items:center; border:1px solid #aaa; border-radius:14px; background:#fff; color:#222; font-size:9px; }
+  .results-label { min-height:34px; display:flex; align-items:center; gap:5px; font-size:10px; font-weight:600; }
+  .results-count-placeholder { width:25px; height:6px; background:#d8d8d8; }
+  .review-card { position:relative; margin-bottom:8px; border:1px solid #aaa; background:#fff; }
+  .card-main { position:relative; display:grid; grid-template-columns:69px minmax(0,1fr); gap:8px; padding:8px 0 8px 8px; color:inherit; text-decoration:none; }
+  .card-main::after { content:""; position:absolute; inset:0; }
+  .thumb { width:69px; height:69px; display:flex; align-items:center; justify-content:center; border:1px solid #999; background:#f2f2f2; color:#444; font-size:21px; }
+  .card-content { min-width:0; min-height:111px; padding:0 37px 0 0; display:flex; flex-direction:column; align-items:flex-start; }
+  .title-line { width:100%; height:6px; margin:3px 0 5px; background:#d4d4d4; }
+  .title-line.short { width:73%; margin-top:0; }
+  .card-meta { margin-top:4px; color:#555; font-size:8px; line-height:1.3; }
+  .meta-placeholder { width:85%; height:5px; margin-top:4px; background:#e5e5e5; }
+  .save-state { position:absolute; right:7px; bottom:8px; z-index:2; width:27px; height:28px; padding:0; border:0; background:#fff; color:#888; font:inherit; font-size:23px; line-height:1; }
+  .save-state.saved { color:var(--heart); }
+  .toast { min-height:30px; margin:9px 0 0; padding:0 10px; display:flex; align-items:center; justify-content:center; border:1px solid #555; background:#333; color:#fff; font-size:10px; }
+  .content-head { display:grid; grid-template-columns:69px minmax(0,1fr); gap:9px; padding:8px; border:1px solid #aaa; background:#fff; }
+  .content-head .thumb { width:69px; height:69px; }
+  .content-head-copy { min-width:0; padding-top:3px; }
+  .content-meta { margin:7px 0 0; color:#555; font-size:8px; }
+  .content-status { min-height:18px; margin-top:6px; display:flex; align-items:center; gap:6px; font-size:8px; }
+  .status-placeholder { width:40px; height:5px; background:#dedede; }
+  .summary-card { margin-top:12px; padding:10px; border:1px solid #aaa; background:#fff; }
+  .summary-title { margin:0 0 9px; font-size:11px; font-weight:700; }
+  .source-row { margin:6px 0; display:grid; grid-template-columns:66px 1fr; gap:6px; align-items:center; font-size:8px; }
+  .source-value { height:5px; background:#e2e2e2; }
+  .summary-lines { margin-top:8px; }
+  .summary-line { height:5px; margin:5px 0; background:#dedede; }
+  .summary-line.short { width:70%; }
+  .comment-card { margin-top:10px; padding:10px; border:1px solid #aaa; background:#fff; }
+  .comment-group { margin-top:7px; font-size:8px; }
+  .comment-group strong { display:block; margin-bottom:4px; font-weight:600; }
+  .original-button { width:100%; min-height:36px; margin-top:11px; border:1px solid #555; background:#e7e7e7; color:#171717; font:inherit; font-size:10px; font-weight:600; }
+
+  .compare-toolbar { margin:0 0 12px; padding:10px; border:1px solid #aaa; background:#fff; font-size:10px; }
+  .compare-toolbar strong { display:block; margin-bottom:4px; font-size:11px; }
+  .compare-selected { margin-top:8px; display:grid; grid-template-columns:1fr 1fr; gap:6px; }
+  .compare-slot { min-height:42px; padding:6px; display:flex; align-items:center; gap:5px; border:1px solid #aaa; background:#f2f2f2; font-size:9px; }
+  .compare-slot .thumb { width:28px; height:28px; flex:0 0 28px; font-size:11px; }
+  .compare-search { min-height:38px; margin-bottom:8px; padding:0 10px; display:flex; align-items:center; justify-content:space-between; border:1px solid #aaa; background:#f1f1f1; color:#666; font-size:10px; }
+  .compare-product { min-height:76px; margin-bottom:7px; padding:7px; display:grid; grid-template-columns:54px minmax(0,1fr) 25px; align-items:center; gap:8px; border:1px solid #aaa; background:#fff; }
+  .compare-product .thumb { width:54px; height:54px; font-size:16px; }
+  .compare-product-copy { min-width:0; }
+  .compare-product-copy strong { display:block; margin-bottom:5px; font-size:10px; }
+  .compare-product-copy span { display:block; margin-top:4px; color:#666; font-size:8px; }
+  .compare-check { width:21px; height:21px; display:grid; place-items:center; border:1px solid #888; border-radius:50%; font-size:12px; }
+  .compare-product.selected { border:2px solid #333; }
+  .compare-product.selected .compare-check { background:#333; color:#fff; }
+  .compare-submit { width:100%; min-height:40px; margin-top:5px; border:1px solid #333; background:#333; color:#fff; font:inherit; font-size:11px; font-weight:600; }
+  .compare-note { margin:8px 0 0; color:#555; font-size:9px; line-height:1.45; }
+  .comparison-grid { display:grid; grid-template-columns:1fr 1fr; border-top:1px solid #aaa; border-bottom:1px solid #aaa; }
+  .comparison-column { min-width:0; padding:8px 6px; }
+  .comparison-column + .comparison-column { border-left:1px solid #888; }
+  .comparison-product-head { min-height:100px; text-align:center; }
+  .comparison-product-head .thumb { width:48px; height:48px; margin:0 auto 5px; font-size:15px; }
+  .comparison-product-head strong { display:block; font-size:9px; line-height:1.35; }
+  .comparison-product-head span { display:block; margin-top:4px; color:#666; font-size:8px; }
+  .comparison-block { margin-top:7px; padding:7px 6px; border:1px solid #aaa; background:#fff; }
+  .comparison-block h4 { margin:0 0 6px; font-size:9px; }
+  .comparison-block p { margin:4px 0; color:#444; font-size:8px; line-height:1.4; }
+  .comparison-lines .summary-line { margin:5px 0; }
+  .comparison-view { width:100%; min-height:30px; margin-top:7px; border:1px solid #555; background:#e7e7e7; font:inherit; font-size:8px; font-weight:600; }
+  .comparison-disclaimer { margin:9px 0 0; padding:8px; border:1px solid #aaa; background:#f1f1f1; font-size:8px; line-height:1.4; }
+  .saved-filter { display:flex; gap:5px; padding-bottom:10px; border-bottom:1px solid #ddd; }
+  .saved-empty-note { margin:8px 0; color:#555; font-size:9px; }
+/* Confirmed S01 visual system extended across the existing MVP frames. */
+:root {
+  --color-bg: #FFFFFF;
+  --color-surface: #FFFFFF;
+  --color-surface-subtle: #F4F6F7;
+  --color-text-primary: #17202B;
+  --color-text-secondary: #64717E;
+  --color-text-disabled: #98A1AA;
+  --color-border: #DCE2E6;
+  --color-divider: #E6EAED;
+  --color-primary: #1769D2;
+  --color-primary-subtle: #EDF4FF;
+  --color-on-primary: #FFFFFF;
+  --color-toast-bg: #17202B;
+  --font-family-base: "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-6: 24px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 16px;
+  --radius-pill: 999px;
+  --shadow-floating: 0 4px 16px rgba(23, 32, 43, .10);
+  --shadow-toast: 0 2px 8px rgba(23, 32, 43, .14);
+}
+
+html, body { background:var(--color-surface-subtle); color:var(--color-text-primary); font-family:var(--font-family-base); }
+.board { max-width:1500px; padding:32px 24px 48px; }
+.board-title { margin-bottom:24px; font-size:24px; letter-spacing:-.03em; }
+.frames { grid-template-columns:repeat(3,minmax(0,390px)); gap:24px; }
+.frame-name { min-height:34px; margin-bottom:8px; color:var(--color-primary); font-size:13px; line-height:1.35; }
+.frame-note { color:var(--color-text-secondary); font-size:11px; }
+.phone { height:760px; min-height:760px; overflow-y:auto; border:1px solid var(--color-border); border-radius:24px; background:var(--color-bg); box-shadow:0 8px 28px rgba(23,32,43,.06); scrollbar-width:none; }
+.phone::-webkit-scrollbar { display:none; }
+.phone-inner { padding:16px 16px 24px; }
+.home-phone .phone-inner { padding:32px 16px 104px; }
+.search-home-title { margin:0 0 24px; color:var(--color-text-primary); font-size:24px; font-weight:700; letter-spacing:-.04em; line-height:1.3; }
+.search-bar { min-height:48px; padding:0 14px; border:1px solid var(--color-border); border-radius:16px; background:var(--color-surface-subtle); color:var(--color-text-secondary); font-size:14px; }
+.search-bar.large { min-height:56px; border-radius:16px; }
+.search-bar svg { stroke:var(--color-primary); stroke-width:1.8; }
+.search-placeholder,.product-brand-line,.product-option-line,.title-line,.meta-placeholder,.copy-title-line,.copy-description-line,.source-value,.summary-line,.option-placeholder,.fact-line,.summary-placeholder,.reaction-line { border-radius:var(--radius-pill); background:#DCE2E6; }
+.search-section { margin-top:24px; }
+.search-section-title,.recent-heading { color:var(--color-text-primary); font-size:16px; font-weight:600; }
+.search-section-title { margin-bottom:12px; }
+.keyword-chips { gap:8px; }
+.keyword-chip { width:72px; height:36px; border:1px solid var(--color-border); border-radius:var(--radius-pill); background:#fff; }
+.recent-heading { margin:24px 0 12px; }
+.recent-card { min-height:88px; margin-top:8px; padding:8px; grid-template-columns:64px minmax(0,1fr) 20px; gap:12px; border:1px solid var(--color-border); border-radius:12px; background:#fff; }
+.recent-card .thumb { width:64px; height:64px; border:0; border-radius:8px; background:var(--color-primary-subtle); color:var(--color-text-secondary); font-size:10px; }
+.recent-copy { gap:2px; }
+.recent-copy .product-brand-line { background:#C8D0D7; }
+.recent-copy .title-line { height:7px; background:#C7D0D8; }
+.recent-copy .product-option-line { background:#DCE2E6; }
+.direction { color:var(--color-text-secondary); }
+.bottom-dock { right:16px; bottom:16px; left:16px; gap:12px; }
+.bottom-menu { width:min(240px,calc(100% - 68px)); min-width:0; height:64px; border:1px solid var(--color-border); background:#fff; box-shadow:var(--shadow-floating); }
+.bottom-menu-item { min-height:44px; height:52px; color:var(--color-text-secondary); font-size:12px; }
+.bottom-menu-item.current { color:var(--color-text-primary); }
+.bottom-icon.saved::after { background:#fff; }
+.bottom-compare { width:56px; height:56px; flex-basis:56px; background:var(--color-primary); color:var(--color-on-primary); font-size:30px; }
+
+.app-header { height:56px; margin-bottom:12px; }
+.back,.more-menu > span { width:36px; height:36px; border:1px solid var(--color-border); background:#fff; color:var(--color-text-primary); }
+.app-header-title { font-size:18px; }
+.header-actions { gap:4px; }
+.header-icon { width:32px; height:36px; color:var(--color-text-primary); }
+.header-icon svg { width:20px; height:20px; }
+.more-menu { width:36px; height:36px; }
+.more-menu > span { width:36px; height:36px; border-radius:50%; font-size:13px; }
+.more-panel { display:none; top:42px; min-width:168px; padding:4px; border:1px solid var(--color-border); border-radius:8px; box-shadow:var(--shadow-floating); }
+.more-menu.is-open .more-panel { display:block; }
+.menu-item { min-height:40px; padding:0 12px; color:var(--color-text-primary); font-size:12px; }
+.menu-item + .menu-item { border-color:var(--color-divider); }
+.search-result-top { grid-template-columns:36px 1fr; gap:8px; margin:4px 0 16px; }
+.home-link { width:36px; height:40px; color:var(--color-text-primary); }
+.home-link svg { width:20px; height:20px; }
+.search-discovery-tabs { gap:8px; margin-bottom:12px; padding:4px 0 12px; border-color:var(--color-divider); }
+.search-discovery-tab { min-height:36px; padding:0 12px; border:1px solid var(--color-border); border-radius:var(--radius-pill); color:var(--color-text-secondary); font-size:12px; }
+.search-discovery-tab.current { border-color:var(--color-primary); background:var(--color-primary); color:#fff; }
+.product-result { min-height:96px; margin:8px 0; padding:8px; grid-template-columns:72px minmax(0,1fr) 20px; gap:12px; border:1px solid var(--color-border); border-radius:12px; background:#fff; }
+.product-result .thumb { width:72px; height:72px; border:0; border-radius:8px; background:var(--color-primary-subtle); color:var(--color-text-secondary); font-size:10px; }
+.product-brand-line { background:#AEBBC6; }
+.product-option-line { background:#DCE2E6; }
+.recommend-heading { margin:18px 0 8px; padding:6px 12px; border-radius:var(--radius-pill); background:var(--color-primary-subtle); color:var(--color-primary); font-size:12px; }
+.product-hero { height:220px; margin-bottom:12px; border:0; border-radius:12px; background:var(--color-surface-subtle); color:var(--color-text-secondary); }
+.product-copy { margin-bottom:12px; padding:16px; border:1px solid var(--color-border); border-radius:12px; }
+.copy-label { color:var(--color-text-secondary); font-size:12px; }
+.copy-title-line { height:10px; }
+.tabs { margin-top:12px; border-color:var(--color-divider); }
+.tab { min-height:48px; color:var(--color-text-secondary); font-size:12px; }
+.tab.current { border-bottom-color:var(--color-primary); color:var(--color-primary); }
+.preview { margin-top:14px; padding:16px; border:1px solid var(--color-border); border-radius:12px; background:#fff; }
+.preview-title { font-size:16px; }
+.platform-link { min-height:36px; padding:0 12px; border:1px solid var(--color-border); border-radius:var(--radius-pill); color:var(--color-text-primary); font-size:12px; }
+.platform-menu > span { width:36px; height:36px; border-color:var(--color-border); border-radius:50%; }
+.platform-options { display:none; width:160px; border-color:var(--color-border); border-radius:8px; box-shadow:var(--shadow-floating); }
+.platform-menu.is-open .platform-options { display:flex; }
+.preview-cta,.compare-submit { min-height:48px; border:1px solid var(--color-primary); border-radius:12px; background:var(--color-primary); color:#fff; font-size:14px; }
+.filters { gap:8px; padding:3px 0 12px; border-color:var(--color-divider); }
+.chip { min-height:36px; padding:0 12px; border:1px solid var(--color-border); border-radius:var(--radius-pill); color:var(--color-text-secondary); font-size:12px; }
+.chip.selected { border-color:var(--color-primary); background:var(--color-primary); color:#fff; }
+.chip.more { width:36px; }
+.sort-row { min-height:40px; gap:8px; border-color:var(--color-divider); }
+.sort-label,.sort-value { min-height:32px; padding:0 12px; border-color:var(--color-border); border-radius:var(--radius-pill); color:var(--color-text-secondary); font-size:12px; }
+.results-label { min-height:40px; font-size:14px; }
+.review-card { margin-bottom:8px; border:1px solid var(--color-border); border-radius:12px; background:#fff; }
+.card-main { grid-template-columns:80px minmax(0,1fr); gap:12px; padding:10px 0 10px 10px; }
+.card-content { min-height:96px; padding-right:38px; }
+.thumb { width:80px; height:80px; border:0; border-radius:8px; background:var(--color-primary-subtle); color:var(--color-text-secondary); font-size:10px; }
+.title-line { height:7px; margin:4px 0 6px; background:#C7D0D8; }
+.card-meta { margin-top:5px; color:var(--color-text-secondary); font-size:11px; }
+.save-state { right:8px; bottom:10px; width:36px; height:36px; border-radius:50%; color:var(--color-text-secondary); font-size:22px; }
+.save-state.saved { color:var(--color-primary); }
+.toast { min-height:44px; margin:12px 0 0; border:0; border-radius:8px; background:var(--color-toast-bg); box-shadow:var(--shadow-toast); font-size:14px; }
+.content-head { grid-template-columns:80px minmax(0,1fr); gap:12px; padding:12px; border:1px solid var(--color-border); border-radius:12px; }
+.content-head .thumb { width:80px; height:80px; }
+.content-meta { color:var(--color-text-secondary); font-size:11px; }
+.content-status { color:var(--color-text-secondary); font-size:11px; }
+.summary-card,.comment-card { margin-top:12px; padding:16px; border:1px solid var(--color-border); border-radius:12px; background:#fff; }
+.summary-title { color:var(--color-text-primary); font-size:16px; }
+.source-row { font-size:12px; }
+.source-value { background:#DCE2E6; }
+.comment-group { font-size:12px; }
+.original-button { min-height:48px; margin-top:12px; border:1px solid var(--color-border); border-radius:12px; background:#fff; color:var(--color-text-primary); font-size:14px; }
+.compare-toolbar { padding:12px; border-color:var(--color-border); border-radius:12px; background:#fff; color:var(--color-text-secondary); font-size:12px; }
+.compare-toolbar strong { color:var(--color-text-primary); font-size:16px; }
+.compare-slot,.compare-search { border-color:var(--color-border); border-radius:8px; background:var(--color-surface-subtle); font-size:11px; }
+.compare-slot .thumb { width:28px; height:28px; flex-basis:28px; }
+.compare-product { min-height:84px; padding:8px; grid-template-columns:64px minmax(0,1fr) 28px; gap:10px; border-color:var(--color-border); border-radius:12px; }
+.compare-product .thumb { width:64px; height:64px; border-radius:8px; }
+.compare-product-copy strong { color:var(--color-text-primary); font-size:12px; }
+.compare-product-copy span { color:var(--color-text-secondary); font-size:11px; }
+.compare-check { border-color:var(--color-border); color:var(--color-text-secondary); }
+.compare-product.selected { border:2px solid var(--color-primary); }
+.compare-product.selected .compare-check { border-color:var(--color-primary); background:var(--color-primary); color:#fff; }
+.compare-note,.saved-empty-note { color:var(--color-text-secondary); font-size:11px; }
+.comparison-grid { border-color:var(--color-border); }
+.comparison-column { padding:12px 8px; }
+.comparison-column + .comparison-column { border-left:1px solid var(--color-border); }
+.comparison-product-head { min-height:108px; }
+.comparison-product-head .thumb { width:56px; height:56px; margin-bottom:8px; }
+.comparison-product-head strong { font-size:12px; }
+.comparison-product-head span { color:var(--color-text-secondary); font-size:10px; }
+.comparison-block { margin-top:8px; padding:10px 8px; border-color:var(--color-border); border-radius:8px; background:#fff; }
+.comparison-block h4 { margin-bottom:8px; color:var(--color-text-primary); font-size:12px; }
+.comparison-block p { color:var(--color-text-secondary); font-size:10px; }
+.comparison-view { min-height:40px; border:1px solid var(--color-border); border-radius:8px; background:#fff; color:var(--color-text-primary); font-size:10px; }
+.comparison-disclaimer { padding:10px; border:1px solid var(--color-border); border-radius:8px; background:var(--color-surface-subtle); color:var(--color-text-secondary); font-size:10px; }
+.saved-filter { gap:8px; padding-bottom:12px; border-color:var(--color-divider); }
+
+@media (max-width:1200px) { .frames { grid-template-columns:repeat(2,minmax(300px,390px)); gap:24px; } }
+@media (max-width:700px) { .board { padding:24px 14px 36px; } .frames { grid-template-columns:minmax(0,390px); gap:20px; } .phone { height:760px; min-height:760px; } }
+
+
+  .demo-data-note { margin:-14px 0 22px; color:var(--color-text-secondary); font-size:12px; }
+  .phone.is-current { border-color:var(--color-primary); box-shadow:0 0 0 3px var(--color-primary-subtle), 0 8px 28px rgba(23,32,43,.08); }
+  .search-bar input,.compare-search input { min-width:0; width:100%; height:100%; padding:0; border:0; outline:0; background:transparent; color:var(--color-text-primary); font:inherit; }
+  .search-bar input::placeholder,.compare-search input::placeholder { color:var(--color-text-secondary); opacity:1; }
+  .search-submit { width:32px; height:36px; flex:0 0 32px; padding:0; display:grid; place-items:center; border:0; background:transparent; color:var(--color-primary); font:inherit; font-size:22px; }
+  .search-submit svg { width:20px; height:20px; }
+  .search-bar.large .search-submit { width:36px; height:40px; flex-basis:36px; }
+  .keyword-chip { width:auto; min-width:72px; padding:0 12px; display:inline-flex; align-items:center; justify-content:center; color:var(--color-text-secondary); font:inherit; font-size:12px; white-space:nowrap; cursor:pointer; }
+  .keyword-chip:focus-visible,.compare-product:focus-visible,.search-submit:focus-visible,.bottom-menu-item:focus-visible { outline:2px solid var(--color-primary); outline-offset:2px; }
+  .demo-brand,.demo-option,.demo-body { display:block; color:var(--color-text-secondary); font-size:12px; line-height:1.5; }
+  .demo-brand { margin-bottom:2px; }
+  .demo-option { margin-top:2px; }
+  .product-result-copy strong { display:block; color:var(--color-text-primary); font-size:14px; line-height:1.35; }
+  .demo-product-title { margin:0 0 12px; color:var(--color-text-primary); font-size:18px; }
+  .demo-product-description { margin:0 0 12px; color:var(--color-text-secondary); font-size:14px; }
+  .demo-review-title { display:block; margin:0 0 4px; color:var(--color-text-primary); font-size:12px; line-height:1.4; }
+  .content-head .demo-review-title { font-size:14px; }
+  .results-count { color:var(--color-text-secondary); font-size:12px; font-weight:500; }
+  .demo-tag { margin-left:4px; padding:2px 6px; border-radius:var(--radius-pill); background:var(--color-primary-subtle); color:var(--color-primary); font-size:10px; font-weight:600; }
+  .source-row strong { color:var(--color-text-primary); font-size:11px; font-weight:500; }
+  .empty-state { margin:12px 0; padding:16px 12px; border:1px dashed var(--color-border); border-radius:8px; background:var(--color-surface-subtle); color:var(--color-text-secondary); font-size:12px; text-align:center; }
+  .compare-search { gap:8px; }
+  .compare-search .search-submit { width:28px; flex-basis:28px; }
+  .compare-slot-copy { display:flex; flex-direction:column; min-width:0; font-size:9px; color:var(--color-text-secondary); }
+  .compare-slot-copy strong { overflow:hidden; color:var(--color-text-primary); text-overflow:ellipsis; white-space:nowrap; }
+  .compare-slot-empty { color:var(--color-text-secondary); font-size:10px; }
+  .compare-product { width:100%; text-align:left; font:inherit; cursor:pointer; }
+  .compare-product:disabled { opacity:.5; cursor:default; }
+  .compare-product-list { padding-bottom:4px; }
+  .compare-submit:disabled { border-color:var(--color-border); background:var(--color-surface-subtle); color:var(--color-text-disabled); cursor:default; }
+  .save-state { cursor:pointer; }
+  .toast { opacity:0; transform:translateY(6px); transition:opacity .18s ease,transform .18s ease; }
+  .toast.is-visible { opacity:1; transform:translateY(0); }
+  .comparison-view { cursor:pointer; }
+  .comparison-view:disabled { opacity:.5; cursor:default; }
+  .card-main { cursor:pointer; }
+  @media (prefers-reduced-motion:reduce) { .toast { transition:none; } }
+
+  @media (max-width:1200px) { .frames { grid-template-columns:repeat(2,minmax(300px,390px)); justify-content:center; gap:22px; } }
+  @media (max-width:700px) { .board { padding:20px 14px 36px; } .frames { grid-template-columns:minmax(0,390px); justify-content:center; gap:20px; } .phone { min-height:720px; } }
+  @media (max-width:374px) {
+    .frame-wrap[aria-labelledby="s03-product"] .app-header { display:grid; grid-template-columns:36px minmax(0,1fr) 108px; gap:0; }
+    .frame-wrap[aria-labelledby="s03-product"] .app-header-title { position:static; grid-column:2; transform:none; min-width:0; text-align:center; }
+    .frame-wrap[aria-labelledby="s03-product"] .header-actions { grid-column:3; justify-self:end; margin-left:0; }
+  }
+</style>
+</head>
+<body>
+<main class="board">
+  <h1 class="board-title">제품 탐색부터 저장·비교까지</h1>
+  <p class="demo-data-note">인터랙션 확인용 데모 데이터 · 실제 제품·리뷰 정보가 아닙니다.</p>
+  <section class="frames" aria-label="사용자 흐름 순서의 와이어프레임">
+    <article class="frame-wrap" aria-labelledby="s01-search-home">
+      <h2 class="frame-name" id="s01-search-home">S01 · 검색 홈</h2>
+      <div class="phone home-phone">
+        <div class="phone-inner">
+          <h3 class="search-home-title">어떤 제품을 찾고 있나요?</h3>
+<div class="search-bar large" aria-label="제품 검색 입력">검색어를 입력하세요</div>
+          <section class="search-section" aria-label="현재 인기 키워드">
+            <h4 class="search-section-title">현재 인기 키워드</h4>
+            <div class="keyword-chips"><span class="keyword-chip"></span><span class="keyword-chip"></span><span class="keyword-chip"></span><span class="keyword-chip"></span></div>
+          </section>
+          <h4 class="recent-heading">최근 본 제품</h4>
+          <a class="recent-card">
+            <span class="thumb" aria-label="제품 이미지 자리">X</span>
+            <span class="recent-copy"><span class="product-brand-line"></span><span class="title-line"></span><span class="product-option-line"></span></span>
+            <span class="direction" aria-hidden="true">›</span>
+          </a>
+          <a class="recent-card">
+            <span class="thumb" aria-label="제품 이미지 자리">X</span>
+            <span class="recent-copy"><span class="product-brand-line"></span><span class="title-line"></span><span class="product-option-line"></span></span>
+            <span class="direction" aria-hidden="true">›</span>
+          </a>
+          <a class="recent-card">
+            <span class="thumb" aria-label="제품 이미지 자리">X</span>
+            <span class="recent-copy"><span class="product-brand-line"></span><span class="title-line"></span><span class="product-option-line"></span></span>
+            <span class="direction" aria-hidden="true">›</span>
+          </a>
+        </div>
+        <nav class="bottom-dock" aria-label="하단 메뉴">
+          <div class="bottom-menu">
+            <span class="bottom-menu-item current"><span class="bottom-icon home" aria-hidden="true"></span><span>홈</span></span>
+            <span class="bottom-menu-item"><span class="bottom-icon saved" aria-hidden="true"></span><span>저장한 리뷰</span></span>
+            <span class="bottom-menu-item"><span class="bottom-icon account" aria-hidden="true"></span><span>내 정보</span></span>
+          </div>
+          <span class="bottom-compare" aria-label="제품 비교">+</span>
+        </nav>
+      </div>
+    </article>
+
+    <article class="frame-wrap" aria-labelledby="s02-search-results">
+      <h2 class="frame-name" id="s02-search-results">S02 · 검색 결과</h2>
+      <div class="phone">
+        <div class="phone-inner">
+          <div class="search-result-top">
+            <a class="home-link" aria-label="검색 홈으로 이동"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10h-6v-6H9v6H3z"/></svg></a>
+            <div class="search-bar" aria-label="현재 검색어">
+              <span class="search-placeholder"></span>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg>
+            </div>
+          </div>
+          <nav class="search-discovery-tabs" aria-label="검색 결과 탐색">
+            <span class="search-discovery-tab current">검색 결과 (<span class="results-count-placeholder" aria-label="검색 결과 수 미정"></span>)</span>
+            <span class="search-discovery-tab">검색어 순위</span>
+            <span class="search-discovery-tab">피부 타입별</span>
+          </nav>
+          <a class="product-result">
+            <span class="thumb" aria-label="제품 이미지 자리">X</span>
+            <span class="product-result-copy"><span class="product-brand-line"></span><span class="title-line"></span><span class="product-option-line"></span></span>
+            <span class="direction" aria-hidden="true">›</span>
+          </a>
+          <a class="product-result">
+            <span class="thumb" aria-label="제품 이미지 자리">X</span>
+            <span class="product-result-copy"><span class="product-brand-line"></span><span class="title-line"></span><span class="product-option-line"></span></span>
+            <span class="direction" aria-hidden="true">›</span>
+          </a>
+          <a class="product-result">
+            <span class="thumb" aria-label="제품 이미지 자리">X</span>
+            <span class="product-result-copy"><span class="product-brand-line"></span><span class="title-line"></span><span class="product-option-line"></span></span>
+            <span class="direction" aria-hidden="true">›</span>
+          </a>
+          <h3 class="recommend-heading">추천</h3>
+          <div class="recommend-list" aria-label="추천 제품">
+            <a class="product-result">
+              <span class="thumb" aria-label="제품 이미지 자리">X</span>
+              <span class="product-result-copy"><span class="product-brand-line"></span><span class="title-line"></span><span class="product-option-line"></span></span>
+              <span class="direction" aria-hidden="true">›</span>
+            </a>
+            <a class="product-result">
+              <span class="thumb" aria-label="제품 이미지 자리">X</span>
+              <span class="product-result-copy"><span class="product-brand-line"></span><span class="title-line"></span><span class="product-option-line"></span></span>
+              <span class="direction" aria-hidden="true">›</span>
+            </a>
+          </div>
+        </div>
+      </div>
+    </article>
+
+    <article class="frame-wrap" aria-labelledby="s03-product">
+      <h2 class="frame-name" id="s03-product">S03 · 제품 상세</h2>
+      <div class="phone">
+        <div class="phone-inner">
+          <header class="app-header">
+            <button class="back" type="button" aria-label="뒤로 가기">‹</button>
+            <h3 class="app-header-title">제품 상세</h3>
+            <div class="header-actions">
+              <button class="header-icon" type="button" aria-label="검색"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button>
+              <button class="header-icon" type="button" aria-label="홈"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10h-6v-6H9v6H3z"/></svg></button>
+              <div class="more-menu">
+                <span aria-label="더보기">•••</span>
+                <div class="more-panel">
+                  <button class="menu-item" type="button">저장한 리뷰</button>
+                  <button class="menu-item" type="button">상품 상세</button>
+                  <button class="menu-item" type="button">외부 리뷰 콘텐츠</button>
+                  <button class="menu-item" type="button">앱 리뷰</button>
+                </div>
+              </div>
+            </div>
+          </header>
+          <div class="product-hero" aria-label="제품 이미지 자리">X</div>
+          <section class="product-copy" aria-label="제품명과 소개">
+            <p class="copy-label">제품명</p>
+            <div class="copy-title-line"></div>
+            <p class="copy-label">제품 소개</p>
+            <div class="copy-description-line"></div>
+            <div class="copy-description-line short"></div>
+          </section>
+          <nav class="tabs" aria-label="제품 정보와 리뷰 구분">
+            <span class="tab">상품 상세</span>
+            <span class="tab current">외부 리뷰 콘텐츠</span>
+            <span class="tab">앱 리뷰</span>
+          </nav>
+          <section class="preview" aria-label="플랫폼별 외부 리뷰 콘텐츠 진입">
+            <h3 class="preview-title">외부 리뷰 콘텐츠</h3>
+            <div class="platform-links">
+              <span class="platform-link">YouTube</span>
+              <span class="platform-link">Instagram</span>
+              <span class="platform-link">TikTok</span>
+              <div class="platform-menu" aria-label="그 외 플랫폼 목록">
+                <span aria-label="그 외 플랫폼">•••</span>
+                <div class="platform-options"><strong>추가 플랫폼</strong><span class="option-placeholder"></span><span class="option-placeholder short"></span></div>
+              </div>
+            </div>
+            <button class="preview-cta" type="button">리뷰 콘텐츠 전체 보기</button>
+          </section>
+        </div>
+      </div>
+    </article>
+
+    <article class="frame-wrap" aria-labelledby="s04-all">
+      <h2 class="frame-name" id="s04-all">S04 · 리뷰 콘텐츠 · 전체 보기</h2>
+      <div class="phone">
+        <div class="phone-inner">
+          <header class="app-header">
+            <button class="back" type="button" aria-label="뒤로 가기">‹</button>
+            <h3 class="app-header-title">리뷰 콘텐츠</h3>
+            <div class="header-actions">
+              <button class="header-icon" type="button" aria-label="검색"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button>
+              <button class="header-icon" type="button" aria-label="홈"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10h-6v-6H9v6H3z"/></svg></button>
+              <div class="more-menu">
+                <span aria-label="더보기">•••</span>
+                <div class="more-panel">
+                  <button class="menu-item" type="button">저장한 리뷰</button>
+                  <button class="menu-item" type="button">상품 상세</button>
+                  <button class="menu-item" type="button">외부 리뷰 콘텐츠</button>
+                  <button class="menu-item" type="button">앱 리뷰</button>
+                </div>
+              </div>
+            </div>
+          </header>
+          <nav class="filters" aria-label="플랫폼 필터">
+            <span class="chip selected">전체</span>
+            <span class="chip">YouTube</span>
+            <span class="chip">Instagram</span>
+            <span class="chip">TikTok</span>
+          </nav>
+          <div class="sort-row" aria-label="정렬">
+            <span class="sort-label">정렬</span>
+            <span class="sort-value">관련도순⌄</span>
+          </div>
+          <div class="results-label">리뷰 콘텐츠 <span class="results-count-placeholder" aria-label="콘텐츠 수 미정"></span></div>
+          <div data-review-list></div>
+        </div>
+      </div>
+    </article>
+
+    <article class="frame-wrap" aria-labelledby="s04-instagram">
+      <h2 class="frame-name" id="s04-instagram">S04 · Instagram 필터 선택 상태</h2>
+      <div class="phone">
+        <div class="phone-inner">
+          <header class="app-header">
+            <button class="back" type="button" aria-label="뒤로 가기">‹</button>
+            <h3 class="app-header-title">리뷰 콘텐츠</h3>
+            <div class="header-actions">
+              <button class="header-icon" type="button" aria-label="검색"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button>
+              <button class="header-icon" type="button" aria-label="홈"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10h-6v-6H9v6H3z"/></svg></button>
+              <div class="more-menu">
+                <span aria-label="더보기">•••</span>
+                <div class="more-panel">
+                  <button class="menu-item" type="button">저장한 리뷰</button>
+                  <button class="menu-item" type="button">상품 상세</button>
+                  <button class="menu-item" type="button">외부 리뷰 콘텐츠</button>
+                  <button class="menu-item" type="button">앱 리뷰</button>
+                </div>
+              </div>
+            </div>
+          </header>
+          <nav class="filters" aria-label="플랫폼 필터">
+            <span class="chip">전체</span>
+            <span class="chip">YouTube</span>
+            <span class="chip selected">Instagram</span>
+            <span class="chip">TikTok</span>
+          </nav>
+          <div class="sort-row" aria-label="정렬">
+            <span class="sort-label">정렬</span>
+            <span class="sort-value">관련도순⌄</span>
+          </div>
+          <div class="results-label">리뷰 콘텐츠 <span class="results-count-placeholder" aria-label="콘텐츠 수 미정"></span></div>
+          <div data-review-list></div>
+          <div class="toast" role="status">저장되었습니다</div>
+        </div>
+      </div>
+    </article>
+
+    <article class="frame-wrap" aria-labelledby="s05-content">
+      <h2 class="frame-name" id="s05-content">S05 · 콘텐츠 상세</h2>
+      <p class="frame-note">뒤로 이동하면 직전 필터와 목록 위치를 유지</p>
+      <div class="phone">
+        <div class="phone-inner">
+          <header class="app-header">
+            <button class="back" type="button" aria-label="뒤로 가기">‹</button>
+            <h3 class="app-header-title">콘텐츠 상세</h3>
+            <div class="header-actions">
+              <button class="header-icon" type="button" aria-label="검색"><svg viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button>
+              <button class="header-icon" type="button" aria-label="홈"><svg viewBox="0 0 24 24"><path d="m3 10 9-7 9 7v10h-6v-6H9v6H3z"/></svg></button>
+              <div class="more-menu">
+                <span aria-label="더보기">•••</span>
+                <div class="more-panel">
+                  <button class="menu-item" type="button">저장한 리뷰</button>
+                  <button class="menu-item" type="button">상품 상세</button>
+                  <button class="menu-item" type="button">외부 리뷰 콘텐츠</button>
+                  <button class="menu-item" type="button">앱 리뷰</button>
+                </div>
+              </div>
+            </div>
+          </header>
+          <section class="content-head" aria-label="원본 콘텐츠 정보">
+            <div class="thumb" aria-label="썸네일 자리">X</div>
+            <div class="content-head-copy">
+              <span class="title-line"></span><span class="title-line short"></span>
+              <p class="content-meta">플랫폼 · 조회수 · 댓글 수</p>
+              <div class="content-status">콘텐츠 성격 <span class="status-placeholder"></span></div>
+            </div>
+          </section>
+          <section class="summary-card" aria-label="AI 콘텐츠 요약">
+            <h4 class="summary-title">AI 콘텐츠 요약</h4>
+            <div class="source-row"><span>요약 출처</span><span class="source-value"></span></div>
+            <div class="source-row"><span>요약 범위</span><span class="source-value"></span></div>
+            <div class="source-row"><span>생성 시각</span><span class="source-value"></span></div>
+            <div class="summary-lines"><div class="summary-line"></div><div class="summary-line"></div><div class="summary-line"></div><div class="summary-line short"></div></div>
+          </section>
+          <section class="comment-card" aria-label="주요 댓글 반응 요약">
+            <h4 class="summary-title">주요 댓글 반응 요약</h4>
+            <div class="comment-group"><strong>긍정 반응</strong><div class="summary-line"></div></div>
+            <div class="comment-group"><strong>아쉬운 점</strong><div class="summary-line short"></div></div>
+          </section>
+          <button class="original-button" type="button">원본 콘텐츠 보기 ↗</button>
+        </div>
+      </div>
+    </article>
+
+
+    <article class="frame-wrap" aria-labelledby="s06-compare-select">
+      <h2 class="frame-name" id="s06-compare-select">S06 · 비교 제품 선택</h2>
+      <div class="phone">
+        <div class="phone-inner">
+          <header class="app-header">
+            <button class="back" type="button" aria-label="뒤로 가기">‹</button>
+            <h3 class="app-header-title">제품 비교</h3>
+            <span></span>
+          </header>
+          <div class="compare-toolbar">
+            <strong>비교할 제품을 선택하세요</strong>
+            제품 2개를 선택하면 비교할 수 있어요.
+            <div class="compare-selected" aria-label="선택한 제품 두 자리">
+              <div class="compare-slot"><span class="thumb">X</span>제품 1</div>
+              <div class="compare-slot"><span class="thumb">X</span>제품 2</div>
+            </div>
+          </div>
+          <div class="compare-search">제품명 또는 브랜드 검색 <span>⌕</span></div>
+          <div class="compare-product selected"><span class="thumb">X</span><span class="compare-product-copy"><strong>브랜드 · 제품명 자리</strong><span>옵션 정보</span><span>제품 간단 정보</span></span><span class="compare-check">✓</span></div>
+          <div class="compare-product"><span class="thumb">X</span><span class="compare-product-copy"><strong>브랜드 · 제품명 자리</strong><span>옵션 정보</span><span>제품 간단 정보</span></span><span class="compare-check">＋</span></div>
+          <div class="compare-product"><span class="thumb">X</span><span class="compare-product-copy"><strong>브랜드 · 제품명 자리</strong><span>옵션 정보</span><span>제품 간단 정보</span></span><span class="compare-check">＋</span></div>
+          <div class="compare-product"><span class="thumb">X</span><span class="compare-product-copy"><strong>브랜드 · 제품명 자리</strong><span>옵션 정보</span><span>제품 간단 정보</span></span><span class="compare-check">＋</span></div>
+          <button class="compare-submit" type="button">선택한 제품 비교하기</button>
+          <p class="compare-note">선택된 제품 1개 상태를 예시로 표시합니다. 제품 2개 선택 후 비교 화면으로 이동합니다.</p>
+        </div>
+      </div>
+    </article>
+
+    <article class="frame-wrap" aria-labelledby="s07-product-compare">
+      <h2 class="frame-name" id="s07-product-compare">S07 · 제품 비교</h2>
+      <div class="phone">
+        <div class="phone-inner">
+          <header class="app-header">
+            <button class="back" type="button" aria-label="뒤로 가기">‹</button>
+            <h3 class="app-header-title">제품 비교</h3>
+            <span></span>
+          </header>
+          <p class="compare-note">제품별 조회수 상위 리뷰 콘텐츠 1개씩 · 선택된 콘텐츠 기준</p>
+          <div class="comparison-grid">
+            <article class="comparison-column" aria-label="제품 1 비교 정보">
+              <header class="comparison-product-head"><div class="thumb">X</div><strong>브랜드 · 제품명</strong><span>옵션 정보</span></header>
+              <section class="comparison-block"><h4>제품 간단 정보</h4><div class="summary-line"></div><div class="summary-line short"></div></section>
+              <section class="comparison-block"><h4>조회수 상위 리뷰</h4><p>플랫폼 · 조회수 · 댓글 수</p><p>리뷰 제목 자리</p><p>게시일 · 콘텐츠 성격</p></section>
+              <section class="comparison-block"><h4>리뷰 내용 요약</h4><div class="comparison-lines"><div class="summary-line"></div><div class="summary-line"></div><div class="summary-line short"></div></div></section>
+              <section class="comparison-block"><h4>주요 댓글 반응</h4><p>긍정 반응</p><div class="summary-line"></div><p>아쉬운 점</p><div class="summary-line short"></div></section>
+              <button class="comparison-view" type="button">리뷰 상세 보기</button>
+            </article>
+            <article class="comparison-column" aria-label="제품 2 비교 정보">
+              <header class="comparison-product-head"><div class="thumb">X</div><strong>브랜드 · 제품명</strong><span>옵션 정보</span></header>
+              <section class="comparison-block"><h4>제품 간단 정보</h4><div class="summary-line"></div><div class="summary-line short"></div></section>
+              <section class="comparison-block"><h4>조회수 상위 리뷰</h4><p>플랫폼 · 조회수 · 댓글 수</p><p>리뷰 제목 자리</p><p>게시일 · 콘텐츠 성격</p></section>
+              <section class="comparison-block"><h4>리뷰 내용 요약</h4><div class="comparison-lines"><div class="summary-line"></div><div class="summary-line"></div><div class="summary-line short"></div></div></section>
+              <section class="comparison-block"><h4>주요 댓글 반응</h4><p>긍정 반응</p><div class="summary-line"></div><p>아쉬운 점</p><div class="summary-line short"></div></section>
+              <button class="comparison-view" type="button">리뷰 상세 보기</button>
+            </article>
+          </div>
+          <p class="comparison-disclaimer">조회수는 비교할 리뷰 콘텐츠를 고르는 기준입니다. 요약은 각 제품의 선택된 리뷰 1건에 대한 내용이며, 제품 전체의 대표 의견이나 우열 점수가 아닙니다.</p>
+        </div>
+      </div>
+    </article>
+
+    <article class="frame-wrap" aria-labelledby="s08-saved-reviews">
+      <h2 class="frame-name" id="s08-saved-reviews">S08 · 저장한 리뷰</h2>
+      <div class="phone">
+        <div class="phone-inner">
+          <header class="app-header">
+            <button class="back" type="button" aria-label="뒤로 가기">‹</button>
+            <h3 class="app-header-title">저장한 리뷰</h3>
+            <span></span>
+          </header>
+          <nav class="saved-filter" aria-label="저장 리뷰 플랫폼 필터">
+            <span class="chip selected">전체</span><span class="chip">YouTube</span><span class="chip">Instagram</span><span class="chip">TikTok</span>
+          </nav>
+          <div class="results-label">저장한 리뷰 <span class="results-count-placeholder" aria-label="저장한 리뷰 수 미정"></span></div>
+          <div class="review-card"><a class="card-main" aria-label="저장한 리뷰 상세 보기"><div class="thumb">X</div><div class="card-content"><span class="title-line"></span><span class="title-line short"></span><span class="card-meta">플랫폼 · 조회수 · 댓글 수</span><span class="card-meta">콘텐츠 성격</span></div></a><span class="save-state saved" aria-label="저장됨">♥</span></div>
+          <div class="review-card"><a class="card-main" aria-label="저장한 리뷰 상세 보기"><div class="thumb">X</div><div class="card-content"><span class="title-line"></span><span class="title-line short"></span><span class="card-meta">플랫폼 · 조회수 · 댓글 수</span><span class="card-meta">콘텐츠 성격</span></div></a><span class="save-state saved" aria-label="저장됨">♥</span></div>
+          <p class="compare-note">저장한 콘텐츠가 없을 때의 빈 상태 문구와 행동은 미정입니다.</p>
+        </div>
+      </div>
+    </article>
+  </section>
+</main>
+<script>
+(() => {
+  const demoProducts = [
+    { id: 'p1', brand: '데모 브랜드 A', name: '수분 크림', option: '50ml', detail: '크림 타입 제품 · 데모 정보', search: '수분 크림 보습 데모 브랜드 a 50ml', image: '제품 이미지' },
+    { id: 'p2', brand: '데모 브랜드 B', name: '데일리 선크림', option: '50ml', detail: '선케어 제품 · 데모 정보', search: '데일리 선크림 선크림 데모 브랜드 b 50ml', image: '제품 이미지' },
+    { id: 'p3', brand: '데모 브랜드 C', name: '진정 토너', option: '200ml', detail: '토너 타입 제품 · 데모 정보', search: '진정 토너 데모 브랜드 c 200ml', image: '제품 이미지' },
+    { id: 'p4', brand: '데모 브랜드 D', name: '클렌징 오일', option: '200ml', detail: '클렌징 제품 · 데모 정보', search: '클렌징 오일 데모 브랜드 d 200ml', image: '제품 이미지' },
+    { id: 'p5', brand: '데모 브랜드 E', name: '립밤', option: '3g', detail: '립 케어 제품 · 데모 정보', search: '립밤 데모 브랜드 e 3g', image: '제품 이미지' }
+  ];
+
+  const demoReviews = [
+    { id: 'r1', productId: 'p1', platform: 'YouTube', views: 128000, comments: 340, date: '2026.12.20', title: '수분 크림 사용 기록 · 데모', summary: '제형과 사용 순서를 소개하는 데모 콘텐츠입니다.', positive: '제형 설명이 이해하기 쉽다는 데모 반응', concern: '사용량에 따라 느낌이 다를 수 있다는 데모 반응' },
+    { id: 'r2', productId: 'p1', platform: 'Instagram', views: 52000, comments: 120, date: '2026.12.18', title: '수분 크림 발림성 · 데모', summary: '발림 장면과 사용 맥락을 보여주는 데모 콘텐츠입니다.', positive: '발림 장면이 보기 쉽다는 데모 반응', concern: '향 정보가 더 필요하다는 데모 반응' },
+    { id: 'r3', productId: 'p2', platform: 'TikTok', views: 91000, comments: 260, date: '2026.12.16', title: '선크림 사용 장면 · 데모', summary: '사용 전후의 질감 표현을 담은 데모 콘텐츠입니다.', positive: '짧은 영상으로 사용 장면을 확인할 수 있다는 데모 반응', concern: '개인별 사용감은 다를 수 있다는 데모 반응' },
+    { id: 'r4', productId: 'p2', platform: 'Instagram', views: 44000, comments: 80, date: '2026.12.14', title: '선크림 텍스처 · 데모', summary: '텍스처와 바르는 방법을 소개하는 데모 콘텐츠입니다.', positive: '텍스처를 확인하기 쉽다는 데모 반응', concern: '다른 피부 타입의 정보도 궁금하다는 데모 반응' },
+    { id: 'r5', productId: 'p3', platform: 'Instagram', views: 74000, comments: 190, date: '2026.12.12', title: '토너 사용 순서 · 데모', summary: '토너 사용 순서를 안내하는 데모 콘텐츠입니다.', positive: '사용 순서가 간단하다는 데모 반응', concern: '계절에 따른 사용감도 궁금하다는 데모 반응' },
+    { id: 'r6', productId: 'p3', platform: 'Instagram', views: 61000, comments: 140, date: '2026.12.10', title: '토너 사용 기록 · 데모', summary: '사용량과 사용 장면을 담은 데모 콘텐츠입니다.', positive: '사용량을 참고하기 좋다는 데모 반응', concern: '사용 기간 정보가 더 필요하다는 데모 반응' },
+    { id: 'r7', productId: 'p4', platform: 'YouTube', views: 21000, comments: 45, date: '2026.12.08', title: '클렌징 오일 사용법 · 데모', summary: '사용 순서와 세안 과정을 설명하는 데모 콘텐츠입니다.', positive: '사용 순서를 알기 쉽다는 데모 반응', concern: '개인별 세정감 차이가 있다는 데모 반응' },
+    { id: 'r8', productId: 'p4', platform: 'TikTok', views: 18000, comments: 30, date: '2026.12.06', title: '클렌징 오일 짧은 후기 · 데모', summary: '짧은 사용 장면을 담은 데모 콘텐츠입니다.', positive: '짧게 확인할 수 있다는 데모 반응', concern: '상세 정보가 부족하다는 데모 반응' }
+  ];
+
+  const state = {
+    searchQuery: '',
+    compareQuery: '',
+    selectedPlatform: '전체',
+    savedReviewIds: new Set(['r1', 'r5']),
+    selectedProductIds: [],
+    currentProductId: null,
+    currentReviewId: null,
+    returnContext: null,
+    reviewListContext: null,
+    navigation: [],
+    currentFrame: 's01-search-home'
+  };
+  const board = document.querySelector('.board');
+  const frame = (id) => document.getElementById(id)?.closest('.frame-wrap');
+  const screenPhone = (id) => frame(id)?.querySelector('.phone');
+  const productById = (id) => demoProducts.find((product) => product.id === id);
+  const reviewById = (id) => demoReviews.find((review) => review.id === id);
+  const platformSlug = (name) => ({ YouTube: 'youtube', Instagram: 'instagram', TikTok: 'tiktok' }[name] || 'unknown');
+  const formatViews = (value) => `${(value / 10000).toFixed(1)}만`;
+  const escapeHtml = (value) => String(value).replace(/[&<>"']/g, (char) => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[char]));
+
+  function navigate(targetId, options = {}) {
+    const target = screenPhone(targetId);
+    if (!target) return;
+    if (options.push !== false && state.currentFrame !== targetId) state.navigation.push(state.currentFrame);
+    state.currentFrame = targetId;
+    document.querySelectorAll('.phone.is-current').forEach((node) => node.classList.remove('is-current'));
+    target.classList.add('is-current');
+    if (options.scroll !== false) frame(targetId).scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  function goBack() {
+    if (state.currentFrame === 's07-product-compare') {
+      state.navigation.pop();
+      renderCompareSelection();
+      navigate('s06-compare-select', { push: false });
+      return;
+    }
+    const stackedPrevious = state.navigation.pop();
+    const returnContext = state.currentFrame === 's05-content' ? state.returnContext : null;
+    const reviewListContext = state.currentFrame.startsWith('s04-') ? state.reviewListContext : null;
+    const cameFromReviewList = returnContext?.screenId?.startsWith('s04-');
+    const previous = cameFromReviewList ? returnContext.screenId : returnContext ? 's04-all' : reviewListContext?.screenId || stackedPrevious || 's01-search-home';
+    state.returnContext = null;
+    if (reviewListContext || (returnContext && !cameFromReviewList)) state.reviewListContext = null;
+    if (returnContext && !cameFromReviewList) {
+      state.reviewListContext = {
+        screenId: returnContext.screenId,
+        scrollX: returnContext.scrollX,
+        scrollY: returnContext.scrollY
+      };
+      state.currentProductId = null;
+      renderReviewList('s04-all', '전체', null);
+    }
+    navigate(previous, { push: false, scroll: !cameFromReviewList && !reviewListContext });
+    if (cameFromReviewList) {
+      state.selectedPlatform = returnContext.selectedPlatform;
+      window.scrollTo({ left: returnContext.scrollX, top: returnContext.scrollY, behavior: 'auto' });
+    } else if (reviewListContext) {
+      window.scrollTo({ left: reviewListContext.scrollX, top: reviewListContext.scrollY, behavior: 'auto' });
+    }
+  }
+
+  function setEmpty(container, message) {
+    container.innerHTML = `<div class="empty-state" role="status">${escapeHtml(message)}</div>`;
+  }
+
+  function productCard(product, className = 'product-result') {
+    return `<a class="${className}" role="button" tabindex="0" data-action="open-product" data-product-id="${product.id}">
+      <span class="thumb" aria-label="데모 제품 이미지">${escapeHtml(product.image)}</span>
+      <span class="product-result-copy"><span class="demo-brand">${escapeHtml(product.brand)}</span><strong>${escapeHtml(product.name)}</strong><span class="demo-option">${escapeHtml(product.option)}</span></span>
+      <span class="direction" aria-hidden="true">›</span>
+    </a>`;
+  }
+
+  function renderSearchResults(query = '') {
+    const normalized = query.trim().toLocaleLowerCase('ko-KR');
+    const results = normalized ? demoProducts.filter((product) => `${product.brand} ${product.name} ${product.option} ${product.search}`.toLocaleLowerCase('ko-KR').includes(normalized)) : demoProducts;
+    const resultFrame = frame('s02-search-results');
+    const searchInput = resultFrame.querySelector('#results-query');
+    if (searchInput) searchInput.value = query;
+    const count = resultFrame.querySelector('.results-count-placeholder, .results-count');
+    count.className = 'results-count';
+    count.textContent = `${results.length}`;
+
+    const recommendContainer = resultFrame.querySelector('.recommend-list');
+    const heading = resultFrame.querySelector('.recommend-heading');
+    [...resultFrame.querySelectorAll('.product-result')].forEach((card) => card.remove());
+    resultFrame.querySelectorAll('.empty-state').forEach((node) => node.remove());
+    recommendContainer.replaceChildren();
+    const mainResults = results.slice(0, 3);
+    const recommended = results.slice(3, 5);
+    if (mainResults.length) mainResults.forEach((product) => heading.insertAdjacentHTML('beforebegin', productCard(product)));
+    else heading.insertAdjacentHTML('beforebegin', '<div class="empty-state" role="status">검색 결과가 없습니다. 다른 검색어를 입력해 주세요.</div>');
+    heading.style.display = recommended.length ? 'inline-flex' : 'none';
+    if (recommended.length) recommended.forEach((product) => recommendContainer.insertAdjacentHTML('beforeend', productCard(product)));
+  }
+
+  function renderHomeProducts() {
+    const recentIds = ['p1', 'p2', 'p3'];
+    const recentCards = frame('s01-search-home').querySelectorAll('.recent-card');
+    recentCards.forEach((card, index) => {
+      const product = productById(recentIds[index]);
+      if (!product) return;
+      card.dataset.action = 'open-product';
+      card.dataset.productId = product.id;
+      card.setAttribute('role', 'button');
+      card.setAttribute('tabindex', '0');
+      card.querySelector('.thumb').textContent = product.image;
+      card.querySelector('.recent-copy').innerHTML = `<span class="product-brand">${escapeHtml(product.brand)}</span><strong>${escapeHtml(product.name)}</strong><span class="product-option">${escapeHtml(product.option)}</span>`;
+    });
+  }
+
+  function renderProductDetail(product) {
+    if (!product) return;
+    const detail = frame('s03-product');
+    detail.querySelector('.product-hero').textContent = product.image;
+    const copy = detail.querySelector('.product-copy');
+    copy.innerHTML = `<p class="copy-label">${escapeHtml(product.brand)}</p><h4 class="demo-product-title">${escapeHtml(product.name)}</h4><p class="copy-label">제품 소개</p><p class="demo-product-description">${escapeHtml(product.detail)}</p><p class="copy-label">옵션</p><p class="demo-product-description">${escapeHtml(product.option)}</p>`;
+    detail.querySelectorAll('[data-action="open-platform"]').forEach((item) => { item.dataset.productId = product.id; });
+    detail.querySelector('[data-action="open-reviews"]').dataset.productId = product.id;
+  }
+
+  function reviewCard(review, allowToggle = true) {
+    const saved = state.savedReviewIds.has(review.id);
+    return `<div class="review-card" data-review-id="${review.id}" data-platform="${platformSlug(review.platform)}">
+      <a class="card-main" role="button" tabindex="0" data-action="open-review" data-review-id="${review.id}" aria-label="${escapeHtml(review.title)} 상세 보기">
+        <div class="thumb" aria-label="데모 리뷰 썸네일">${escapeHtml(review.platform)}</div>
+        <div class="card-content"><strong class="demo-review-title">${escapeHtml(review.title)}</strong><span class="card-meta">${escapeHtml(review.platform)} · 조회 ${formatViews(review.views)} · 댓글 ${review.comments}</span><span class="card-meta">${escapeHtml(review.date)} · 콘텐츠 성격 정보 없음</span></div>
+      </a>
+      ${allowToggle ? `<button class="save-state${saved ? ' saved' : ''}" type="button" data-action="toggle-save" data-review-id="${review.id}" aria-label="${saved ? '저장됨' : '리뷰 저장'}">${saved ? '♥' : '♡'}</button>` : '<span class="save-state saved" aria-label="저장됨">♥</span>'}
+    </div>`;
+  }
+
+  function ensureList(frameElement) {
+    let list = frameElement.querySelector('[data-review-list]');
+    if (!list) {
+      list = document.createElement('div');
+      list.dataset.reviewList = '';
+      frameElement.querySelector('.results-label').insertAdjacentElement('afterend', list);
+    }
+    return list;
+  }
+
+  function renderReviewList(frameId, platform = '전체', productId = state.currentProductId) {
+    const currentFrame = frame(frameId);
+    const chips = currentFrame.querySelectorAll('.filters .chip');
+    chips.forEach((chip) => {
+      const value = chip.dataset.platform || chip.textContent.trim();
+      chip.classList.toggle('selected', value === platform);
+    });
+    const list = ensureList(currentFrame);
+    const reviews = demoReviews.filter((review) => (!productId || review.productId === productId) && (platform === '전체' || review.platform === platform));
+    const count = currentFrame.querySelector('.results-count-placeholder, .results-count');
+    count.className = 'results-count';
+    count.textContent = `${reviews.length}`;
+    list.innerHTML = reviews.length ? reviews.map((review) => reviewCard(review)).join('') : '<div class="empty-state" role="status">선택한 플랫폼의 리뷰가 없습니다.</div>';
+    const oldCards = [...currentFrame.querySelectorAll('.review-card')].filter((card) => !list.contains(card));
+    oldCards.forEach((card) => card.remove());
+    state.selectedPlatform = platform;
+  }
+
+  function renderSavedList(platform = '전체') {
+    const savedFrame = frame('s08-saved-reviews');
+    savedFrame.querySelectorAll('.saved-filter .chip').forEach((chip) => {
+      const value = chip.dataset.platform || chip.textContent.trim();
+      chip.classList.toggle('selected', value === platform);
+    });
+    const list = ensureList(savedFrame);
+    const reviews = demoReviews.filter((review) => state.savedReviewIds.has(review.id) && (platform === '전체' || review.platform === platform));
+    const count = savedFrame.querySelector('.results-count-placeholder, .results-count');
+    count.className = 'results-count';
+    count.textContent = `${reviews.length}`;
+    list.innerHTML = reviews.length ? reviews.map((review) => reviewCard(review, false)).join('') : '<div class="empty-state" role="status">저장한 리뷰가 없습니다.</div>';
+    [...savedFrame.querySelectorAll('.review-card')].filter((card) => !list.contains(card)).forEach((card) => card.remove());
+    state.selectedPlatform = platform;
+  }
+
+  function showToast(frameId, message) {
+    const inner = frame(frameId).querySelector('.phone-inner');
+    let toast = inner.querySelector('.toast');
+    if (!toast) {
+      toast = document.createElement('div');
+      toast.className = 'toast';
+      toast.setAttribute('role', 'status');
+      toast.setAttribute('aria-live', 'polite');
+      inner.append(toast);
+    }
+    toast.textContent = message;
+    toast.classList.add('is-visible');
+    window.clearTimeout(toast._timer);
+    toast._timer = window.setTimeout(() => toast.classList.remove('is-visible'), 1800);
+  }
+
+  function toggleSaved(reviewId, frameId) {
+    if (state.savedReviewIds.has(reviewId)) {
+      state.savedReviewIds.delete(reviewId);
+      showToast(frameId, '저장이 해제되었습니다');
+    } else {
+      state.savedReviewIds.add(reviewId);
+      showToast(frameId, '저장되었습니다');
+    }
+    document.querySelectorAll(`[data-action="toggle-save"][data-review-id="${reviewId}"]`).forEach((button) => {
+      const saved = state.savedReviewIds.has(reviewId);
+      button.classList.toggle('saved', saved);
+      button.textContent = saved ? '♥' : '♡';
+      button.setAttribute('aria-label', saved ? '저장됨' : '리뷰 저장');
+    });
+    renderSavedList(state.selectedPlatform);
+  }
+
+  function renderReviewDetail(reviewId, returnScreenId) {
+    const review = reviewById(reviewId);
+    if (!review) return;
+    state.currentReviewId = reviewId;
+    state.returnContext = {
+      screenId: returnScreenId,
+      selectedPlatform: state.selectedPlatform,
+      scrollX: window.scrollX,
+      scrollY: window.scrollY
+    };
+    const detail = frame('s05-content');
+    detail.querySelector('.content-head').innerHTML = `<div class="thumb" aria-label="데모 리뷰 썸네일">${escapeHtml(review.platform)}</div><div class="content-head-copy"><strong class="demo-review-title">${escapeHtml(review.title)}</strong><p class="content-meta">${escapeHtml(review.platform)} · 조회 ${formatViews(review.views)} · 댓글 ${review.comments}</p><div class="content-status">${escapeHtml(review.date)} · 콘텐츠 성격 정보 없음</div></div>`;
+    detail.querySelector('.summary-card').innerHTML = `<h4 class="summary-title">AI 콘텐츠 요약 <span class="demo-tag">데모</span></h4><div class="source-row"><span>요약 출처</span><strong>${escapeHtml(review.platform)} 데모 콘텐츠</strong></div><div class="source-row"><span>요약 범위</span><strong>선택한 리뷰 1건</strong></div><div class="source-row"><span>생성 시각</span><strong>데모 값</strong></div><p class="demo-body">${escapeHtml(review.summary)}</p>`;
+    detail.querySelector('.comment-card').innerHTML = `<h4 class="summary-title">주요 댓글 반응 요약 <span class="demo-tag">데모</span></h4><div class="comment-group"><strong>긍정 반응</strong><p class="demo-body">${escapeHtml(review.positive)}</p></div><div class="comment-group"><strong>아쉬운 점</strong><p class="demo-body">${escapeHtml(review.concern)}</p></div>`;
+  }
+
+  function renderCompareSelection() {
+    const selectFrame = frame('s06-compare-select');
+    const query = state.compareQuery.trim().toLocaleLowerCase('ko-KR');
+    const matches = query ? demoProducts.filter((product) => `${product.brand} ${product.name} ${product.option} ${product.search}`.toLocaleLowerCase('ko-KR').includes(query)) : demoProducts;
+    const slots = selectFrame.querySelectorAll('.compare-slot');
+    slots.forEach((slot, index) => {
+      const product = productById(state.selectedProductIds[index]);
+      slot.innerHTML = product ? `<span class="thumb">${escapeHtml(product.image)}</span><span class="compare-slot-copy">${escapeHtml(product.brand)}<strong>${escapeHtml(product.name)}</strong></span>` : `<span class="compare-slot-empty">제품 ${index + 1} 선택</span>`;
+    });
+    const input = selectFrame.querySelector('#compare-query');
+    if (input) input.value = state.compareQuery;
+    const list = selectFrame.querySelector('.compare-product-list');
+    if (!list) return;
+    list.innerHTML = matches.length ? matches.map((product) => {
+      const selected = state.selectedProductIds.includes(product.id);
+      const blocked = state.selectedProductIds.length >= 2 && !selected;
+      return `<button class="compare-product${selected ? ' selected' : ''}" type="button" data-action="select-compare-product" data-product-id="${product.id}" aria-pressed="${selected}" ${blocked ? 'disabled' : ''}><span class="thumb">${escapeHtml(product.image)}</span><span class="compare-product-copy"><strong>${escapeHtml(product.brand)} · ${escapeHtml(product.name)}</strong><span>${escapeHtml(product.option)}</span><span>${escapeHtml(product.detail)}</span></span><span class="compare-check">${selected ? '✓' : '＋'}</span></button>`;
+    }).join('') : '<div class="empty-state" role="status">검색 결과가 없습니다.</div>';
+    const submit = selectFrame.querySelector('.compare-submit');
+    submit.disabled = state.selectedProductIds.length !== 2;
+    const note = selectFrame.querySelector('.compare-note');
+    note.textContent = `제품 ${state.selectedProductIds.length}/2개 선택됨 · 두 제품을 선택하면 비교할 수 있어요.`;
+  }
+
+  function topReviewFor(productId) {
+    const reviews = demoReviews.filter((review) => review.productId === productId);
+    if (!reviews.length) return { status: 'none', review: null };
+    const max = Math.max(...reviews.map((review) => review.views));
+    const leaders = reviews.filter((review) => review.views === max);
+    if (leaders.length !== 1) return { status: 'tie', review: null };
+    return { status: 'ok', review: leaders[0] };
+  }
+
+  function comparisonColumn(product) {
+    const top = topReviewFor(product.id);
+    const reviewSection = top.status === 'ok' ? `<section class="comparison-block"><h4>조회수 상위 리뷰</h4><p>${escapeHtml(top.review.platform)} · 조회 ${formatViews(top.review.views)} · 댓글 ${top.review.comments}</p><p class="demo-review-title">${escapeHtml(top.review.title)}</p><p>${escapeHtml(top.review.date)} · 콘텐츠 성격 정보 없음</p></section><section class="comparison-block"><h4>리뷰 내용 요약 <span class="demo-tag">데모</span></h4><p class="demo-body">${escapeHtml(top.review.summary)}</p></section><section class="comparison-block"><h4>주요 댓글 반응 <span class="demo-tag">데모</span></h4><p>긍정 반응</p><p class="demo-body">${escapeHtml(top.review.positive)}</p><p>아쉬운 점</p><p class="demo-body">${escapeHtml(top.review.concern)}</p></section><button class="comparison-view" type="button" data-action="open-review" data-review-id="${top.review.id}">리뷰 상세 보기</button>` : `<section class="comparison-block"><h4>조회수 상위 리뷰</h4><div class="empty-state">${top.status === 'tie' ? '조회수 동률 · 기준 미정' : '연결된 리뷰 콘텐츠가 없습니다.'}</div></section><section class="comparison-block"><h4>리뷰 내용 요약</h4><div class="empty-state">표시할 요약이 없습니다.</div></section><section class="comparison-block"><h4>주요 댓글 반응</h4><div class="empty-state">표시할 댓글 반응이 없습니다.</div></section><button class="comparison-view" type="button" disabled>리뷰 상세 보기</button>`;
+    return `<article class="comparison-column"><header class="comparison-product-head"><div class="thumb">${escapeHtml(product.image)}</div><strong>${escapeHtml(product.brand)} · ${escapeHtml(product.name)}</strong><span>${escapeHtml(product.option)}</span></header><section class="comparison-block"><h4>제품 간단 정보</h4><p>${escapeHtml(product.detail)}</p></section>${reviewSection}</article>`;
+  }
+
+  function renderComparison() {
+    const products = state.selectedProductIds.map(productById).filter(Boolean);
+    if (products.length !== 2) return;
+    const target = frame('s07-product-compare').querySelector('.comparison-grid');
+    target.innerHTML = products.map(comparisonColumn).join('');
+  }
+
+  function setFilter(frameId, platform) {
+    if (frameId === 's08-saved-reviews') renderSavedList(platform);
+    else renderReviewList(frameId, platform, state.currentProductId);
+  }
+
+  function openProduct(productId) {
+    const product = productById(productId);
+    if (!product) return;
+    state.currentProductId = productId;
+    renderProductDetail(product);
+    navigate('s03-product');
+  }
+
+  function submitSearch(query) {
+    const trimmed = query.trim();
+    if (!trimmed) {
+      const homeInput = document.querySelector('#home-query');
+      if (homeInput && document.activeElement !== homeInput) homeInput.focus();
+      showToast(state.currentFrame, '검색어를 입력해 주세요');
+      return;
+    }
+    state.searchQuery = trimmed;
+    renderSearchResults(trimmed);
+    navigate('s02-search-results');
+  }
+
+
+  document.querySelectorAll('.frame-wrap').forEach((wrap) => {
+    const phone = wrap.querySelector('.phone');
+    if (phone) phone.id = wrap.querySelector('.frame-name').id + '-phone';
+  });
+
+  const homeSearch = frame('s01-search-home').querySelector('.search-bar.large');
+  homeSearch.outerHTML = `<form class="search-bar large" id="home-search-form" role="search"><input id="home-query" type="search" placeholder="검색어를 입력하세요" autocomplete="off" aria-label="제품 검색어"><button class="search-submit" type="submit" aria-label="검색"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button></form>`;
+  const keywordNames = ['수분 크림', '선크림', '진정 토너', '클렌징 오일'];
+  frame('s01-search-home').querySelectorAll('.keyword-chip').forEach((chip, index) => {
+    chip.textContent = keywordNames[index];
+    chip.dataset.action = 'popular-search';
+    chip.dataset.keyword = keywordNames[index];
+    chip.setAttribute('role', 'button');
+    chip.setAttribute('tabindex', '0');
+  });
+
+  const resultsBar = frame('s02-search-results').querySelector('.search-bar');
+  resultsBar.outerHTML = `<form class="search-bar" id="results-search-form" role="search"><input id="results-query" type="search" placeholder="제품을 검색하세요" autocomplete="off" aria-label="제품 검색어"><button class="search-submit" type="submit" aria-label="검색"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.5 15.5 5 5"/></svg></button></form>`;
+
+  const compareSearch = frame('s06-compare-select').querySelector('.compare-search');
+  compareSearch.outerHTML = `<form class="compare-search" id="compare-search-form" role="search"><input id="compare-query" type="search" placeholder="제품명 또는 브랜드 검색" autocomplete="off" aria-label="비교할 제품 검색"><button class="search-submit" type="submit" aria-label="검색">⌕</button></form>`;
+  const candidateList = document.createElement('div');
+  candidateList.className = 'compare-product-list';
+  frame('s06-compare-select').querySelector('#compare-search-form').insertAdjacentElement('afterend', candidateList);
+  frame('s06-compare-select').querySelectorAll('.compare-product').forEach((node) => node.remove());
+  frame('s06-compare-select').querySelector('.compare-note').textContent = '제품 0/2개 선택됨 · 두 제품을 선택하면 비교할 수 있어요.';
+  frame('s06-compare-select').querySelector('.compare-submit').dataset.action = 'run-compare';
+
+  document.querySelectorAll('.filters .chip,.saved-filter .chip').forEach((chip) => { chip.dataset.platform = chip.textContent.trim(); chip.dataset.action = 'filter-platform'; chip.setAttribute('role', 'button'); chip.setAttribute('tabindex', '0'); });
+  frame('s01-search-home').querySelector('.bottom-compare').dataset.action = 'open-compare';
+  frame('s01-search-home').querySelectorAll('.bottom-menu-item').forEach((item) => {
+    if (item.textContent.includes('저장한 리뷰')) item.dataset.action = 'open-saved';
+    if (item.textContent.includes('홈')) item.dataset.action = 'home';
+    if (item.dataset.action) { item.setAttribute('role', 'button'); item.setAttribute('tabindex', '0'); }
+  });
+  frame('s01-search-home').querySelector('.bottom-compare').setAttribute('role', 'button');
+  frame('s01-search-home').querySelector('.bottom-compare').setAttribute('tabindex', '0');
+  document.querySelectorAll('.home-link').forEach((item) => { item.setAttribute('role', 'button'); item.setAttribute('tabindex', '0'); });
+  document.querySelectorAll('.back').forEach((button) => { button.dataset.action = 'back'; });
+  document.querySelectorAll('.home-link,.header-icon[aria-label="홈"]').forEach((button) => { button.dataset.action = 'home'; });
+  document.querySelectorAll('.platform-link').forEach((item) => {
+    item.dataset.action = 'open-platform';
+    item.dataset.platform = item.textContent.trim().toLowerCase();
+    item.setAttribute('role', 'button');
+    item.setAttribute('tabindex', '0');
+  });
+  document.querySelectorAll('.preview-cta').forEach((button) => { button.dataset.action = 'open-reviews'; });
+  document.querySelectorAll('.more-panel .menu-item').forEach((button) => {
+    if (button.textContent.trim() === '저장한 리뷰') button.dataset.action = 'open-saved';
+  });
+  const productMoreMenu = frame('s03-product').querySelector('.more-menu');
+  const productMoreTrigger = productMoreMenu.querySelector(':scope > span');
+  const productMorePanel = productMoreMenu.querySelector('.more-panel');
+  const additionalPlatformMenu = frame('s03-product').querySelector('.platform-menu');
+  const additionalPlatformTrigger = additionalPlatformMenu.querySelector(':scope > span');
+  const additionalPlatformPanel = additionalPlatformMenu.querySelector('.platform-options');
+  productMoreMenu.classList.remove('is-open');
+  productMoreTrigger.dataset.action = 'toggle-product-more';
+  productMoreTrigger.setAttribute('role', 'button');
+  productMoreTrigger.setAttribute('tabindex', '0');
+  productMoreTrigger.setAttribute('aria-haspopup', 'menu');
+  productMoreTrigger.setAttribute('aria-expanded', 'false');
+  productMorePanel.setAttribute('aria-hidden', 'true');
+  additionalPlatformMenu.classList.remove('is-open');
+  additionalPlatformTrigger.dataset.action = 'toggle-additional-platforms';
+  additionalPlatformTrigger.setAttribute('role', 'button');
+  additionalPlatformTrigger.setAttribute('tabindex', '0');
+  additionalPlatformTrigger.setAttribute('aria-haspopup', 'menu');
+  additionalPlatformTrigger.setAttribute('aria-expanded', 'false');
+  additionalPlatformPanel.setAttribute('aria-hidden', 'true');
+
+  function closeProductMore() {
+    productMoreMenu.classList.remove('is-open');
+    productMoreTrigger.setAttribute('aria-expanded', 'false');
+    productMorePanel.setAttribute('aria-hidden', 'true');
+  }
+  function closeAdditionalPlatforms() {
+    additionalPlatformMenu.classList.remove('is-open');
+    additionalPlatformTrigger.setAttribute('aria-expanded', 'false');
+    additionalPlatformPanel.setAttribute('aria-hidden', 'true');
+  }
+  document.querySelectorAll('.review-card .card-main').forEach((card) => {
+    card.dataset.action = 'open-review';
+    card.setAttribute('role', 'button');
+    card.setAttribute('tabindex', '0');
+  });
+  document.querySelectorAll('.save-state').forEach((button) => { button.dataset.action = 'toggle-save'; });
+  document.querySelectorAll('.comparison-view').forEach((button) => {
+    button.dataset.action = 'open-review';
+    button.dataset.reviewId = 'r1';
+  });
+
+  frame('s01-search-home').querySelectorAll('.recent-card').forEach((card, index) => { card.dataset.productId = ['p1', 'p2', 'p3'][index]; });
+  const initialSearchCards = [...frame('s02-search-results').querySelectorAll('.product-result')];
+  initialSearchCards.forEach((card, index) => { card.dataset.productId = demoProducts[index]?.id || 'p1'; });
+  frame('s03-product').querySelectorAll('.platform-link').forEach((item) => { item.dataset.productId = 'p1'; });
+
+  board.addEventListener('submit', (event) => {
+    const form = event.target;
+    event.preventDefault();
+    if (form.id === 'home-search-form' || form.id === 'results-search-form') submitSearch(form.querySelector('input').value);
+    if (form.id === 'compare-search-form') { state.compareQuery = form.querySelector('input').value; renderCompareSelection(); }
+  });
+  board.addEventListener('click', (event) => {
+    if (productMoreMenu.classList.contains('is-open') && !productMoreMenu.contains(event.target)) closeProductMore();
+    if (additionalPlatformMenu.classList.contains('is-open') && !additionalPlatformMenu.contains(event.target)) closeAdditionalPlatforms();
+    if (event.target.closest('#s03-product .more-panel .menu-item')) closeProductMore();
+    const target = event.target.closest('[data-action]');
+    if (!target || target.disabled) return;
+    if (target.dataset.action === 'toggle-product-more') {
+      closeAdditionalPlatforms();
+      const isOpen = productMoreMenu.classList.toggle('is-open');
+      productMoreTrigger.setAttribute('aria-expanded', String(isOpen));
+      productMorePanel.setAttribute('aria-hidden', String(!isOpen));
+      return;
+    }
+    if (target.dataset.action === 'toggle-additional-platforms') {
+      closeProductMore();
+      const isOpen = additionalPlatformMenu.classList.toggle('is-open');
+      additionalPlatformTrigger.setAttribute('aria-expanded', String(isOpen));
+      additionalPlatformPanel.setAttribute('aria-hidden', String(!isOpen));
+      return;
+    }
+    if (target.dataset.action === 'popular-search') {
+      document.querySelector('#home-query').value = target.dataset.keyword;
+      submitSearch(target.dataset.keyword);
+      return;
+    }
+    if (target.dataset.action === 'filter-platform') {
+      const host = target.closest('.frame-wrap');
+      setFilter(host.querySelector('.frame-name').id, target.dataset.platform);
+      return;
+    }
+    if (target.dataset.action === 'toggle-save') { toggleSaved(target.dataset.reviewId, target.closest('.frame-wrap').querySelector('.frame-name').id); return; }
+    if (target.dataset.action === 'open-review') {
+      const host = target.closest('.frame-wrap');
+      renderReviewDetail(target.dataset.reviewId, host.querySelector('.frame-name').id);
+      navigate('s05-content');
+      return;
+    }
+    if (target.dataset.action === 'open-product') { openProduct(target.dataset.productId); return; }
+    if (target.dataset.action === 'open-platform') {
+      const value = ({ youtube: 'YouTube', instagram: 'Instagram', tiktok: 'TikTok' })[target.dataset.platform] || '전체';
+      const source = target.closest('.frame-wrap').querySelector('.frame-name').id;
+      state.reviewListContext = { screenId: source, scrollX: window.scrollX, scrollY: window.scrollY };
+      state.currentProductId = target.dataset.productId || state.currentProductId;
+      renderReviewList('s04-all', value, state.currentProductId);
+      navigate('s04-all');
+      return;
+    }
+    if (target.dataset.action === 'open-reviews') {
+      const source = target.closest('.frame-wrap').querySelector('.frame-name').id;
+      state.reviewListContext = { screenId: source, scrollX: window.scrollX, scrollY: window.scrollY };
+      renderReviewList('s04-all', '전체', state.currentProductId);
+      navigate('s04-all');
+      return;
+    }
+    if (target.dataset.action === 'open-saved') { renderSavedList('전체'); navigate('s08-saved-reviews'); return; }
+    if (target.dataset.action === 'open-compare') { state.selectedProductIds = []; state.compareQuery = ''; renderCompareSelection(); navigate('s06-compare-select'); return; }
+    if (target.dataset.action === 'select-compare-product') {
+      const id = target.dataset.productId;
+      if (state.selectedProductIds.includes(id)) state.selectedProductIds = state.selectedProductIds.filter((value) => value !== id);
+      else if (state.selectedProductIds.length < 2) state.selectedProductIds.push(id);
+      renderCompareSelection();
+      return;
+    }
+    if (target.dataset.action === 'run-compare') { if (state.selectedProductIds.length === 2) { renderComparison(); navigate('s07-product-compare'); } return; }
+    if (target.dataset.action === 'home') { navigate('s01-search-home'); return; }
+    if (target.dataset.action === 'back') { goBack(); }
+  });
+  board.addEventListener('keydown', (event) => {
+    if (event.key === 'Escape') {
+      if (productMoreMenu.classList.contains('is-open')) {
+        closeProductMore();
+        productMoreTrigger.focus();
+        return;
+      }
+      if (additionalPlatformMenu.classList.contains('is-open')) {
+        closeAdditionalPlatforms();
+        additionalPlatformTrigger.focus();
+        return;
+      }
+    }
+    if ((event.key === 'Enter' || event.key === ' ') && event.target.matches('[role="button"][tabindex="0"]')) {
+      event.preventDefault();
+      event.target.click();
+    }
+  });
+
+  renderHomeProducts();
+  renderSearchResults('');
+  renderReviewList('s04-all', '전체', null);
+  renderReviewList('s04-instagram', 'Instagram', null);
+  renderSavedList('전체');
+  renderCompareSelection();
+  frame('s05-content').querySelector('.frame-note').textContent = '데모 리뷰 상세 · 뒤로 이동하면 이전 화면과 목록 상태를 유지';
+  navigate('s01-search-home', { push: false });
+})();
+
+</script>
+</body>
+</html>

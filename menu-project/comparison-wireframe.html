@@ -1,0 +1,170 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>S07 · 제품 비교 와이어프레임</title>
+  <style>
+    :root {
+      --bg: #F4F6F7;
+      --surface: #FFFFFF;
+      --subtle: #F4F6F7;
+      --text: #17202B;
+      --muted: #64717E;
+      --disabled: #98A1AA;
+      --line: #DCE2E6;
+      --divider: #E6EAED;
+      --primary: #1769D2;
+      --primary-soft: #EDF4FF;
+      --page-gutter: 16px;
+      --space-1: 4px;
+      --space-2: 8px;
+      --space-3: 12px;
+      --space-4: 16px;
+      --space-6: 24px;
+      --radius-sm: 8px;
+      --radius-md: 12px;
+      --radius-lg: 16px;
+      --font: "Pretendard", "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body { margin:0; background:var(--bg); color:var(--text); font-family:var(--font); font-size:14px; line-height:1.5; }
+    .page { width:min(100%, 1180px); margin:0 auto; padding:32px 24px 48px; }
+    .page-head { margin:0 0 22px; }
+    .eyebrow { margin:0 0 5px; color:var(--primary); font-size:12px; font-weight:700; letter-spacing:.07em; }
+    h1 { margin:0; font-size:26px; line-height:1.3; letter-spacing:-.03em; }
+    .page-description { margin:8px 0 0; color:var(--muted); font-size:13px; }
+    .phone { width:390px; max-width:100%; margin:0 auto; overflow:hidden; border:1px solid var(--line); border-radius:24px; background:var(--surface); }
+    .app-header { height:56px; padding:0 var(--page-gutter); display:grid; grid-template-columns:40px 1fr 40px; align-items:center; border-bottom:1px solid var(--divider); }
+    .back { width:36px; height:36px; display:grid; place-items:center; border:1px solid var(--line); border-radius:50%; color:var(--text); font-size:22px; line-height:1; }
+    .app-title { margin:0; text-align:center; font-size:18px; font-weight:700; }
+    .more { color:var(--muted); font-size:20px; text-align:right; letter-spacing:1px; }
+    .content { padding:var(--space-4) var(--page-gutter) 28px; }
+    .criteria { margin:0 0 var(--space-3); padding:8px 10px; border:1px solid #C8D9F2; border-radius:var(--radius-sm); background:var(--primary-soft); color:#234F86; font-size:12px; font-weight:600; }
+    .criteria span { color:var(--muted); font-weight:400; }
+    .comparison { display:grid; grid-template-columns:minmax(0,1fr) minmax(0,1fr); align-items:stretch; border-top:1px solid var(--line); border-bottom:1px solid var(--line); }
+    .product-column { min-width:0; padding:12px 8px 16px; }
+    .product-column + .product-column { border-left:1px solid var(--line); }
+    .product-header { min-height:136px; text-align:center; }
+    .product-image { width:56px; height:56px; margin:0 auto 8px; display:grid; place-items:center; border:1px solid var(--line); border-radius:8px; background:var(--subtle); color:var(--muted); font-size:10px; }
+    .brand { margin:0; color:var(--muted); font-size:12px; }
+    .product-name { margin:2px 0 4px; font-size:14px; font-weight:700; line-height:1.35; }
+    .option { margin:0; color:var(--muted); font-size:12px; }
+    .product-facts { min-height:72px; margin:8px 0 14px; padding:9px 8px; border:1px solid var(--line); border-radius:var(--radius-sm); background:var(--surface); }
+    .fact-title { margin:0 0 6px; color:var(--muted); font-size:11px; font-weight:600; }
+    .fact-line { height:5px; margin:6px 0; border-radius:99px; background:#DCE2E6; }
+    .fact-line.short { width:68%; }
+    .section-label { min-height:34px; margin:0; display:flex; align-items:center; font-size:13px; font-weight:700; line-height:1.3; }
+    .review-source { min-height:164px; margin-top:4px; padding:9px 8px; border:1px solid var(--line); border-radius:var(--radius-sm); background:var(--surface); }
+    .source-tag { display:inline-flex; margin-bottom:7px; padding:3px 7px; border-radius:99px; background:var(--subtle); color:var(--text); font-size:10px; font-weight:600; }
+    .review-title { min-height:34px; margin:0 0 8px; font-size:12px; font-weight:600; line-height:1.4; }
+    .review-meta { margin:0; color:var(--muted); font-size:10px; line-height:1.45; }
+    .content-status { margin-top:7px; padding-top:7px; border-top:1px solid var(--divider); color:var(--muted); font-size:10px; }
+    .summary-block { min-height:132px; margin-top:10px; padding:9px 8px; border:1px solid var(--line); border-radius:var(--radius-sm); background:var(--surface); }
+    .summary-title { margin:0 0 8px; font-size:12px; font-weight:700; }
+    .summary-placeholder { height:5px; margin:7px 0; border-radius:99px; background:#DCE2E6; }
+    .summary-placeholder:nth-of-type(3) { width:82%; }
+    .summary-placeholder:nth-of-type(4) { width:66%; }
+    .reaction-block { min-height:115px; margin-top:8px; padding:9px 8px; border:1px solid var(--line); border-radius:var(--radius-sm); background:var(--surface); }
+    .reaction-heading { margin:0 0 6px; color:var(--muted); font-size:10px; font-weight:600; }
+    .reaction-line { height:5px; margin:6px 0 11px; border-radius:99px; background:#DCE2E6; }
+    .review-link { min-height:40px; width:100%; margin-top:10px; padding:0 4px; border:1px solid var(--line); border-radius:var(--radius-sm); background:var(--surface); color:var(--text); font:inherit; font-size:11px; font-weight:600; }
+    .source-note { margin:14px 0 0; padding:11px 12px; border-radius:var(--radius-sm); background:var(--subtle); color:var(--muted); font-size:11px; }
+    .source-note strong { color:var(--text); }
+    .pending { margin:12px 0 0; color:var(--muted); font-size:11px; }
+    @media (max-width:520px) {
+      .page { padding:22px 12px 32px; }
+      .page-head { margin-bottom:16px; }
+      .phone { border-radius:20px; }
+      .content { padding-top:12px; }
+      .product-column { padding-right:6px; padding-left:6px; }
+      .review-source, .summary-block, .reaction-block { padding-right:6px; padding-left:6px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="page">
+    <header class="page-head">
+      <p class="eyebrow">BEAUTY REVIEW DISCOVERY · S07</p>
+      <h1>제품 비교 와이어프레임</h1>
+      <p class="page-description">제품 2개와 제품별 조회수 상위 리뷰 콘텐츠 1개씩을 나란히 비교합니다.</p>
+    </header>
+
+    <section class="phone" aria-label="S07 제품 비교 모바일 화면">
+      <header class="app-header">
+        <span class="back" aria-hidden="true">‹</span>
+        <h2 class="app-title">제품 비교</h2>
+        <span class="more" aria-hidden="true">•••</span>
+      </header>
+      <div class="content">
+        <p class="criteria">제품별 조회수 상위 리뷰 1개 <span>· 선택된 콘텐츠 기준</span></p>
+        <div class="comparison">
+          <article class="product-column" aria-label="비교 제품 A">
+            <header class="product-header">
+              <div class="product-image" role="img" aria-label="제품 A 이미지 자리">이미지</div>
+              <p class="brand">브랜드</p>
+              <h3 class="product-name">제품명 자리</h3>
+              <p class="option">옵션 정보</p>
+            </header>
+            <section class="product-facts" aria-label="제품 A 간단 정보">
+              <h4 class="fact-title">간단 정보</h4>
+              <div class="fact-line"></div><div class="fact-line short"></div>
+            </section>
+            <h4 class="section-label">조회수 상위 리뷰</h4>
+            <section class="review-source" aria-label="제품 A 상위 리뷰 출처 정보">
+              <span class="source-tag">플랫폼</span>
+              <p class="review-title">리뷰 콘텐츠 제목 자리</p>
+              <p class="review-meta">조회수 · 댓글 수</p>
+              <p class="review-meta">게시일</p>
+              <div class="content-status">콘텐츠 성격 · 확인 시 표시</div>
+            </section>
+            <section class="summary-block" aria-label="제품 A 리뷰 콘텐츠 요약">
+              <h4 class="summary-title">리뷰 내용 요약</h4>
+              <div class="summary-placeholder"></div><div class="summary-placeholder"></div><div class="summary-placeholder"></div><div class="summary-placeholder"></div>
+            </section>
+            <section class="reaction-block" aria-label="제품 A 댓글 반응 요약">
+              <h4 class="summary-title">주요 댓글 반응</h4>
+              <p class="reaction-heading">긍정 반응</p><div class="reaction-line"></div>
+              <p class="reaction-heading">아쉬운 점</p><div class="reaction-line"></div>
+            </section>
+            <button class="review-link" type="button">리뷰 상세 보기</button>
+          </article>
+
+          <article class="product-column" aria-label="비교 제품 B">
+            <header class="product-header">
+              <div class="product-image" role="img" aria-label="제품 B 이미지 자리">이미지</div>
+              <p class="brand">브랜드</p>
+              <h3 class="product-name">제품명 자리</h3>
+              <p class="option">옵션 정보</p>
+            </header>
+            <section class="product-facts" aria-label="제품 B 간단 정보">
+              <h4 class="fact-title">간단 정보</h4>
+              <div class="fact-line"></div><div class="fact-line short"></div>
+            </section>
+            <h4 class="section-label">조회수 상위 리뷰</h4>
+            <section class="review-source" aria-label="제품 B 상위 리뷰 출처 정보">
+              <span class="source-tag">플랫폼</span>
+              <p class="review-title">리뷰 콘텐츠 제목 자리</p>
+              <p class="review-meta">조회수 · 댓글 수</p>
+              <p class="review-meta">게시일</p>
+              <div class="content-status">콘텐츠 성격 · 확인 시 표시</div>
+            </section>
+            <section class="summary-block" aria-label="제품 B 리뷰 콘텐츠 요약">
+              <h4 class="summary-title">리뷰 내용 요약</h4>
+              <div class="summary-placeholder"></div><div class="summary-placeholder"></div><div class="summary-placeholder"></div><div class="summary-placeholder"></div>
+            </section>
+            <section class="reaction-block" aria-label="제품 B 댓글 반응 요약">
+              <h4 class="summary-title">주요 댓글 반응</h4>
+              <p class="reaction-heading">긍정 반응</p><div class="reaction-line"></div>
+              <p class="reaction-heading">아쉬운 점</p><div class="reaction-line"></div>
+            </section>
+            <button class="review-link" type="button">리뷰 상세 보기</button>
+          </article>
+        </div>
+        <p class="source-note"><strong>비교 기준 안내</strong><br>조회수는 리뷰 콘텐츠를 선택하는 기준입니다. 요약은 각 제품의 선택된 리뷰 한 건에 대한 내용이며, 제품 전체의 대표 의견이나 우열 점수가 아닙니다.</p>
+        <p class="pending">미정: 비교 진입 위치 · 제품 정보의 상세 항목 · 조회수 동률·누락 시 처리 기준</p>
+      </div>
+    </section>
+  </main>
+</body>
+</html>
