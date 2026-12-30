@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>뷰티 리뷰 탐색 · MVP 화면 와이어프레임</title>
+<title>뷰티 리뷰 탐색</title>
 <style>
   :root { color-scheme:light; --black:#171717; --dark:#333; --mid:#666; --line:#aaa; --soft:#e5e5e5; --pale:#f3f3f3; --white:#fff; --heart:#171717; }
   * { box-sizing:border-box; }
@@ -367,13 +367,35 @@ html, body { background:var(--color-surface-subtle); color:var(--color-text-prim
     .frame-wrap[aria-labelledby="s03-product"] .app-header-title { position:static; grid-column:2; transform:none; min-width:0; text-align:center; }
     .frame-wrap[aria-labelledby="s03-product"] .header-actions { grid-column:3; justify-self:end; margin-left:0; }
   }
+
+  /* App presentation: show one active screen while keeping the existing demo flows. */
+  html, body { min-height:100%; background:var(--color-bg); }
+  .board { width:100%; max-width:480px; min-height:100vh; margin:0 auto; padding:20px 16px 112px; background:var(--color-bg); }
+  .board-title { margin:0 0 6px; color:var(--color-text-primary); font-size:18px; line-height:1.35; letter-spacing:-.02em; }
+  .demo-data-note { margin:0 0 12px; color:var(--color-text-secondary); font-size:11px; line-height:1.45; }
+  .frames { display:block; }
+  .frame-wrap { display:none; }
+  .frame-wrap.is-active { display:block; }
+  .frame-name { display:none; }
+  .phone { width:100%; height:auto; min-height:calc(100vh - 70px); overflow:visible; border:0; border-radius:0; background:var(--color-bg); box-shadow:none; }
+  .phone-inner { padding:12px 0 28px; }
+  .home-phone .phone-inner { padding:32px 0 96px; }
+  .bottom-dock { position:fixed; z-index:30; right:auto; bottom:max(12px, env(safe-area-inset-bottom)); left:50%; width:min(448px, calc(100vw - 32px)); transform:translateX(-50%); justify-content:center; }
+  .phone.is-current { border:0; box-shadow:none; }
+  @media (min-width:700px) {
+    body { background:var(--color-surface-subtle); }
+    .board { box-shadow:0 0 32px rgba(23,32,43,.05); }
+  }
+  @media (max-width:374px) {
+    .board { padding-right:12px; padding-left:12px; }
+  }
 </style>
 </head>
 <body>
 <main class="board">
   <h1 class="board-title">제품 탐색부터 저장·비교까지</h1>
   <p class="demo-data-note">인터랙션 확인용 데모 데이터 · 실제 제품·리뷰 정보가 아닙니다.</p>
-  <section class="frames" aria-label="사용자 흐름 순서의 와이어프레임">
+  <section class="frames" aria-label="뷰티 리뷰 탐색 앱 화면">
     <article class="frame-wrap" aria-labelledby="s01-search-home">
       <h2 class="frame-name" id="s01-search-home">S01 · 검색 홈</h2>
       <div class="phone home-phone">
@@ -764,9 +786,14 @@ html, body { background:var(--color-surface-subtle); color:var(--color-text-prim
     if (!target) return;
     if (options.push !== false && state.currentFrame !== targetId) state.navigation.push(state.currentFrame);
     state.currentFrame = targetId;
+    document.querySelectorAll('.frame-wrap').forEach((node) => {
+      const isActive = node === frame(targetId);
+      node.classList.toggle('is-active', isActive);
+      node.setAttribute('aria-hidden', String(!isActive));
+    });
     document.querySelectorAll('.phone.is-current').forEach((node) => node.classList.remove('is-current'));
     target.classList.add('is-current');
-    if (options.scroll !== false) frame(targetId).scrollIntoView({ behavior: 'smooth', block: 'start' });
+    if (options.scroll !== false) window.scrollTo({ left:0, top:0, behavior:'smooth' });
   }
 
   function goBack() {
